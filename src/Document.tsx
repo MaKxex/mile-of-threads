@@ -12,8 +12,21 @@ export default function Document(props: ParentProps) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="description"
+          content="Loop & Needle — bold machine embroidery, 3D puff, chenille and bulk merch, digitized in-house."
+        />
         <link rel="icon" href="/favicon.ico" />
-        <title>Solid App</title>
+        <title>Loop &amp; Needle — Playful Machine Embroidery Studio</title>
+        {/* Arms the reveal/on-load animations in styles.css (html.js) before first paint. */}
+        {/* oxlint-disable-next-line solid/no-innerhtml -- static, trusted snippet */}
+        <script innerHTML="document.documentElement.classList.add('js')" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&family=Shrikhand&display=swap"
+          rel="stylesheet"
+        />
         <HydrationScript />
       </head>
       <body>{props.children}</body>
