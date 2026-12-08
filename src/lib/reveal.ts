@@ -23,3 +23,7 @@ export function reveal(el: HTMLElement) {
   );
   io.observe(el);
 }
+
+// Fade/slide-up state for elements that use `ref={reveal}`.
+export const REVEAL_UP =
+  'transition-[opacity,translate] duration-600 ease-snappy js:translate-y-4 js:opacity-0 data-in:translate-y-0 data-in:opacity-100';

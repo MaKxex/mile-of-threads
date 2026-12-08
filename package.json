@@ -26,10 +26,16 @@
     "vitest": "^5.0.0"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "^4.4.0",
+    "@solid-primitives/i18n": "^3.0.1",
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.0",
     "@solidjs/web": "^2.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "gsap": "^3.15.1",
-    "solid-js": "^2.0.0"
+    "motion": "^15.0.1",
+    "ogl": "^1.0.11",
+    "solid-js": "^2.0.0",
+    "tailwindcss": "^4.3.5"
   }
 }

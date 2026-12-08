@@ -1,20 +1,25 @@
 import { For } from 'solid-js';
 import { STATS } from '../data/studio';
-import { reveal } from '../lib/reveal';
+import { t } from '../i18n';
+import { reveal, REVEAL_UP } from '../lib/reveal';
+import { Accent } from './Accent';
 
 export default function Stats() {
   return (
-    <section class="stats-section" id="stats" aria-label="Studio numbers">
-      <div class="stats-grid">
+    <section class="pt-20 pb-10 phone:pt-25 phone:pb-5" id="stats" aria-label={t('stats.region')}>
+      <div class="grid grid-cols-2 gap-5 phone:grid-cols-1">
         <For each={STATS}>
           {(s) => (
-            <div class="stat-card" ref={reveal}>
-              <div class="stat-card__num">
+            <div
+              class={`${REVEAL_UP} flex flex-col items-start gap-2.5 rounded-preview bg-white/78 px-8 py-10 backdrop-blur-md phone:px-6 phone:py-7 inset-shadow-sm shadow-md`}
+              ref={reveal}
+            >
+              <div class="text-display text-ink phone:text-[42px]/[46px]">
                 {s.num}
-                <span class="curvy-accent">{s.unit}</span>
+                <Accent>{s.unit}</Accent>
               </div>
-              <div class="stat-card__label">{s.label}</div>
-              <p class="stat-card__sub">{s.sub}</p>
+              <div class="text-base/[22px] font-bold text-ink">{t(`stats.${s.key}.label`)}</div>
+              <p class="text-sm text-ink-muted">{t(`stats.${s.key}.sub`)}</p>
             </div>
           )}
         </For>

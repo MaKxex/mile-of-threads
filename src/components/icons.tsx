@@ -83,6 +83,34 @@ export const Play = (p: IconProps) => (
   </Svg>
 );
 
+export const Instagram = (p: IconProps) => (
+  <Svg class={p.class}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17" cy="7" r="0.6" fill="currentColor" />
+  </Svg>
+);
+
+export const Telegram = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M21 4L3 11l6 2.5L11.5 20l3-4.5L19 19 21 4Z" />
+    <path d="M9 13.5L21 4" />
+  </Svg>
+);
+
+export const Etsy = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M16 5H9v14h7" />
+    <path d="M9 12h5" />
+  </Svg>
+);
+
+export const Facebook = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M14.5 21v-8h2.7l.5-3.2h-3.2V7.9c0-.9.4-1.6 1.7-1.6h1.6V3.4C17.5 3.3 16.6 3 15.4 3 13 3 11.3 4.5 11.3 7.2v2.6H8.5V13h2.8v8" />
+  </Svg>
+);
+
 export const PartnerIcons = {
   plus: () => (
     <Svg>

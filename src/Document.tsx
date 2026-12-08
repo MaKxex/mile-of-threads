@@ -8,7 +8,7 @@ import { HydrationScript } from '@solidjs/web';
 // back to the plugin's built-in shell.
 export default function Document(props: ParentProps) {
   return (
-    <html lang="en">
+    <html lang="en" class="scroll-smooth bg-white text-ink antialiased motion-reduce:scroll-auto">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +18,7 @@ export default function Document(props: ParentProps) {
         />
         <link rel="icon" href="/favicon.ico" />
         <title>Loop &amp; Needle — Playful Machine Embroidery Studio</title>
-        {/* Arms the reveal/on-load animations in styles.css (html.js) before first paint. */}
+        {/* Arms the reveal/on-load animations (the `js` / `ready` variants in styles.css) before first paint. */}
         {/* oxlint-disable-next-line solid/no-innerhtml -- static, trusted snippet */}
         <script innerHTML="document.documentElement.classList.add('js')" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,7 +29,7 @@ export default function Document(props: ParentProps) {
         />
         <HydrationScript />
       </head>
-      <body>{props.children}</body>
+      <body class="relative overflow-x-hidden">{props.children}</body>
     </html>
   );
 }

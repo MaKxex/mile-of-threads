@@ -1,5 +1,3 @@
-import type { JSX } from '@solidjs/web';
-
 export type PresetKey = 'tangerine' | 'bubblegum' | 'electric';
 
 export interface Preset {
@@ -79,124 +77,64 @@ export const STITCHES = [
 
 export const NOISE_STEPS = [14, 26, 0];
 
-const IMG = 'https://tryjuice.ai/api/photos';
 
-export const PACKS: {
-  key: string;
-  preset?: PresetKey;
-  title: string;
-  desc: string;
-  img: string;
-  alt: string;
-}[] = [
-  {
-    key: 'tangerine',
-    preset: 'tangerine',
-    title: 'Sunburst Pop',
-    desc: 'High-density satin machine stitches in tangerine, magenta, and gold.',
-    img: `${IMG}/dd616854-b148-4231-a62b-1316be5ae041/0.jpg`,
-    alt: 'Close-up studio photograph of a bright pop-art machine embroidery piece featuring tangerine orange, hot pink, and golden yellow satin-stitched sunbursts on crisp canvas, sunlit playful mood',
-  },
-  {
-    key: 'bubblegum',
-    preset: 'bubblegum',
-    title: 'Neon Flora',
-    desc: 'Multi-needle botanical runs bursting with bubblegum and cyan.',
-    img: `${IMG}/dd616854-b148-4231-a62b-1316be5ae041/1.jpg`,
-    alt: 'Playful macro photograph of chunky chain-stitch floral machine embroidery in bubblegum pink, electric cyan, and lemon yellow thread on soft lilac cotton, bright editorial lighting',
-  },
-  {
-    key: 'electric',
-    preset: 'electric',
-    title: 'Acid Varsity',
-    desc: 'Chenille machine patches in electric lime, cobalt, and violet.',
-    img: `${IMG}/dd616854-b148-4231-a62b-1316be5ae041/2.jpg`,
-    alt: 'Studio photograph of custom chenille and merrowed-edge varsity patches in acid lime green, cobalt blue, and pop violet thread, crisp bright studio lighting',
-  },
-  {
-    key: 'candy',
-    title: 'Candy Swirl',
-    desc: 'Digitized curvy lettering stitched at 1,000 SPM with razor-sharp edges.',
-    img: `${IMG}/dd616854-b148-4231-a62b-1316be5ae041/3.jpg`,
-    alt: 'Overhead studio shot of whimsical swirling typography digitized and machine embroidered in candy pink, sky blue, and butter yellow rayon thread, bright playful aesthetic',
-  },
+// Display text (titles, copy, alt text) lives in src/i18n, keyed by `key`.
+export type PackKey = 'tangerine' | 'bubblegum' | 'electric' | 'candy';
+export type StatKey = 'orders' | 'years' | 'shades' | 'garments';
+export type MerchKey = 'hoodies' | 'caps' | 'bomber';
+export type MemoryKey = 'pets' | 'family' | 'kids' | 'flowers' | 'names' | 'places';
+
+export const PACKS: { key: PackKey; preset?: PresetKey; img: string }[] = [
+  { key: 'tangerine', preset: 'tangerine', img: '/hero/0.jpg' },
+  { key: 'bubblegum', preset: 'bubblegum', img: '/hero/1.jpg' },
+  { key: 'electric', preset: 'electric', img: '/hero/2.jpg' },
+  { key: 'candy', img: '/hero/3.jpg' },
 ];
 
-export const PREVIEW_IMG = {
-  src: `${IMG}/dd616854-b148-4231-a62b-1316be5ae041/4.jpg`,
-  alt: 'Vibrant studio flat-lay of brightly colored machine embroidery thread cones and satin spools in tangerine, magenta, yellow, and electric blue, crisp sunlit pop aesthetic',
-};
+export type StepKey = 'request' | 'approval' | 'design' | 'sample' | 'run';
 
-export const STATS = [
-  { num: '700', unit: '+', label: 'Completed Orders', sub: 'Delivered worldwide for apparel labels, studios, and merch drops.' },
-  { num: '3', unit: '+', label: 'Years Experience', sub: 'Dedicated to precision digitizing and multi-head machine embroidery.' },
-  { num: '200', unit: '+', label: 'Thread Shades', sub: 'Pantone-matched rayon, polyester, neon, and metallic cones in stock.' },
-  { num: '15', unit: 'k', label: 'Garments Stitched', sub: 'Consistent stitch tension from 10-piece capsules to 1,000-unit runs.' },
+// Order process stages, in order; wash cycles through the pack palettes.
+export const STEPS: { key: StepKey; wash: PackKey }[] = [
+  { key: 'request', wash: 'tangerine' },
+  { key: 'approval', wash: 'bubblegum' },
+  { key: 'design', wash: 'electric' },
+  { key: 'sample', wash: 'candy' },
+  { key: 'run', wash: 'tangerine' },
 ];
 
-export const MERCH = [
-  {
-    tag: '01 / Heavyweight Fleece',
-    title: 'Sunburst Drop Hoodies',
-    desc: '480gsm French terry hoodies finished with a 42,000-stitch tatami and satin back graphic. Zero puckering, ultra-flat backing, and vibrant color saturation that holds up wash after wash.',
-    specs: ['42,000 Stitches', '8 Thread Colors', '250 Units Shipped'],
-    img: `${IMG}/6d1af3d8-5a25-46a8-9adb-dfa334704f42/0.jpg`,
-    alt: 'Bright sunlit studio photograph of a heavyweight cream streetwear hoodie featuring bold tangerine, hot pink, and yellow machine-embroidered graphic back art, crisp pop aesthetic',
-  },
-  {
-    tag: '02 / 3D Puff Headwear',
-    title: 'Fizz Pop Twill Caps',
-    desc: 'High-crown 6-panel caps featuring 3mm foam-backed 3D puff lettering on the front panel and a micro-satin side hit. Digitized specifically for curved cap frames.',
-    specs: ['3D Puff Foam', 'Curved Cap Frame', '400 Units Shipped'],
-    img: `${IMG}/6d1af3d8-5a25-46a8-9adb-dfa334704f42/1.jpg`,
-    alt: 'Playful studio product photograph of structured cotton twill baseball caps with thick 3D puff machine-embroidered lettering in bubblegum pink and electric blue, crisp bright lighting',
-  },
-  {
-    tag: '03 / Varsity & Outerwear',
-    title: 'Acid Club Bomber Jackets',
-    desc: 'Custom merrowed-edge chenille patches paired with direct satin-stitch sleeve typography. Engineered to pop on heavy wool, nylon, and canvas outerwear.',
-    specs: ['Chenille + Satin', 'Merrowed Border', '120 Units Shipped'],
-    img: `${IMG}/6d1af3d8-5a25-46a8-9adb-dfa334704f42/2.jpg`,
-    alt: 'Editorial studio photograph of a colorful varsity bomber jacket decorated with machine-stitched chenille patches and satin sleeve badges in acid lime, cobalt, and magenta, sunlit studio',
-  },
+export const PREVIEW_IMG ={ src: '/hero/4.jpg' };
+
+export const STATS: { key: StatKey; num: string; unit: string }[] = [
+  { key: 'orders', num: '700', unit: '+' },
+  { key: 'years', num: '3', unit: '+' },
+  { key: 'shades', num: '200', unit: '+' },
+  { key: 'garments', num: '15', unit: 'k' },
 ];
 
-export const FEATURE_TABS: {
-  tab: string;
-  heading: () => JSX.Element;
-  body: string;
-}[] = [
-  {
-    tab: 'Multi-head & 3D puff',
-    heading: () => (
-      <>
-        Machine <span class="curvy-accent">precision</span>
-        <br />
-        for bold brands
-      </>
-    ),
-    body: 'Loop & Needle turns playful artwork into crisp, production-ready machine embroidery. From high-shine satin stitches to raised 3D puff and dense tatami fills, every garment is built to pop off the fabric.',
-  },
-  {
-    tab: 'In-house digitizing',
-    heading: () => (
-      <>
-        In-house <span class="curvy-accent">digitizing</span>
-        <br />
-        &amp; test sew-outs
-      </>
-    ),
-    body: 'We convert your vector art into custom stitch files engineered for your exact fabric weight—adjusting underlay, pull compensation, and density before a single bulk garment hits the hoop.',
-  },
-  {
-    tab: 'Bulk merch & patches',
-    heading: () => (
-      <>
-        Bulk merch, <span class="curvy-accent">caps</span>
-        <br />
-        &amp; woven patches
-      </>
-    ),
-    body: 'Whether you need 25 hoodies for a studio capsule or 500 varsity jackets for a worldwide release, our multi-head embroidery floor delivers consistent, retail-ready quality on schedule.',
-  },
+export const MERCH: { key: MerchKey; img: string }[] = [
+  { key: 'hoodies', img: '/merch/0.jpg' },
+  { key: 'caps', img: '/merch/1.jpg' },
+  { key: 'bomber', img: '/merch/2.jpg' },
+];
+
+// Placeholder photos — swap `images` for real work samples per folder.
+const MEMORY_POOL = [
+  '/hero/0.jpg',
+  '/hero/1.jpg',
+  '/hero/2.jpg',
+  '/hero/3.jpg',
+  '/hero/4.jpg',
+  ...MERCH.map((m) => m.img),
+  ...PACKS.map((p) => p.img),
+];
+const memoryImages = (from: number, count: number) => Array.from({ length: count }, (_, i) => MEMORY_POOL[(from + i) % MEMORY_POOL.length]!);
+
+// Folders of the "memories" gallery; display text lives in i18n under `memories.<key>`.
+export const MEMORIES: { key: MemoryKey; color: string; images: string[] }[] = [
+  { key: 'pets', color: '#ff2e93', images: memoryImages(0, 6) },
+  { key: 'family', color: '#ff4d2e', images: memoryImages(2, 4) },
+  { key: 'kids', color: '#3a86ff', images: memoryImages(4, 5) },
+  { key: 'flowers', color: '#8338ec', images: memoryImages(5, 3) },
+  { key: 'names', color: '#00b4d8', images: memoryImages(1, 4) },
+  { key: 'places', color: '#f4a300', images: memoryImages(3, 10) },
 ];

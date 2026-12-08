@@ -1,28 +1,46 @@
-import { Mark } from './icons';
+import { For } from 'solid-js';
+import { t } from '../i18n';
+import { links } from '../lib/links';
+import { Etsy, Facebook, Instagram, Telegram } from './icons';
+
+const SOCIAL = [
+  { label: 'Instagram', href: links.instagram, icon: Instagram },
+  { label: 'Telegram', href: links.telegram, icon: Telegram },
+  { label: 'Etsy', href: links.etsy, icon: Etsy },
+  { label: 'Facebook', href: links.facebook, icon: Facebook },
+];
 
 export default function Footer() {
   return (
-    <footer class="footer">
-      <a href="#hero" class="footer__mark" aria-label="Loop & Needle home">
-        <Mark />
-      </a>
+    <footer class="relative z-1 flex min-h-126 flex-col items-center bg-band-footer px-gutter pt-37 pb-12 text-center phone:pt-25 phone:pb-10">
+      <nav aria-label={t('footer.legal')} class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-caption text-ink-muted">
+        <a href={links.requisites} class="underline-offset-4 hover:text-ink hover:underline">
+          {t('footer.requisites')}
+        </a>
+        <a href={links.privacy} class="underline-offset-4 hover:text-ink hover:underline">
+          {t('footer.privacy')}
+        </a>
+      </nav>
 
-      <div class="footer__groups">
-        <div class="footer__group">
-          <span class="footer__label">Merch</span>
-          <a href="#merch" class="pill">Completed runs</a>
-        </div>
-        <div class="footer__group">
-          <span class="footer__label">Studio</span>
-          <a href="#studio" class="pill">Our machines</a>
-        </div>
-        <div class="footer__group">
-          <span class="footer__label">Order</span>
-          <a href="#commission" class="pill">Get a quote</a>
-        </div>
-      </div>
+      <ul aria-label={t('footer.social')} class="mt-8 flex list-none items-center justify-center gap-2 p-0">
+        <For each={SOCIAL}>
+          {(s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                class="flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink"
+              >
+                <s.icon class="size-6" />
+              </a>
+            </li>
+          )}
+        </For>
+      </ul>
 
-      <p class="footer__copy">© Loop &amp; Needle Studio 2025</p>
+      <p class="mt-30 text-caption text-ink-subtle phone:mt-18">© mile of Threads 2026</p>
     </footer>
   );
 }
