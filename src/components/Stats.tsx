@@ -3,11 +3,16 @@ import { STATS } from '../data/studio';
 import { t } from '../i18n';
 import { reveal, REVEAL_UP } from '../lib/reveal';
 import { Accent } from './Accent';
+import { Rich } from './Rich';
+import { SectionTitle } from './SectionTitle';
 
 export default function Stats() {
   return (
     <section class="pt-20 pb-10 phone:pt-25 phone:pb-5" id="stats" aria-label={t('stats.region')}>
-      <div class="grid grid-cols-2 gap-5 phone:grid-cols-1">
+      <SectionTitle class="text-center">
+        <Rich text={t('stats.title')} />
+      </SectionTitle>
+      <div class="mt-16 grid grid-cols-2 gap-5 phone:mt-10 phone:grid-cols-1">
         <For each={STATS}>
           {(s) => (
             <div

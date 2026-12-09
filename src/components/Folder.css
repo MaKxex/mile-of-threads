@@ -350,3 +350,35 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
+
+/* `bare`: only the photos. The engine still drives pile, fan-out, drag and zoom;
+   the folder body is hidden and the box is trimmed to the pile. */
+.folder-root[data-bare] {
+  margin-block: calc(var(--folder-h) * -0.1) calc(var(--folder-h) * -0.14);
+}
+
+.folder-root[data-bare] :is(.folder-back, .folder-front, .folder-ground, .folder-cast, .folder-shade, .folder-glass) {
+  display: none;
+}
+
+/* Let the browser re-rasterize at the zoomed size instead of stretching a small bitmap. */
+.folder-root[data-bare] .folder-layer {
+  will-change: auto;
+}
+
+.folder-root[data-bare] .folder-item {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+.folder-root[data-bare] .folder-photo {
+  inset: 6%;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.folder-root[data-bare] .folder-photo img {
+  object-fit: contain;
+  filter: drop-shadow(0 calc(5px * var(--folder-scale)) calc(6px * var(--folder-scale)) rgba(17, 17, 17, 0.3));
+}

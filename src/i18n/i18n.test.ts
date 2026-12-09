@@ -5,15 +5,15 @@ import { DEFAULT_LOCALE, locale, setLocale, t } from '.';
 it('defaults to English and switches between en/ru/lv', () => {
   expect(DEFAULT_LOCALE).toBe('en');
   expect(locale()).toBe('en');
-  expect(t('nav.merch')).toBe('Merch');
+  expect(t('nav.services')).toBe('Services');
 
   setLocale('ru');
   flush();
-  expect(t('nav.merch')).toBe('Мерч');
+  expect(t('nav.services')).toBe('Услуги');
 
   setLocale('lv');
   flush();
-  expect(t('nav.merch')).toBe('Merčs');
+  expect(t('nav.services')).toBe('Pakalpojumi');
 
   setLocale('xx');
   flush();

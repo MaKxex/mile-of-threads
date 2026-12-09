@@ -9,6 +9,9 @@ export const links = {
   requisites: '/requisites',
   privacy: '/privacy',
 
+  // Contact
+  email: 'mailto:info@mileofthreads.com',
+
   // Social profiles
   instagram: 'https://www.instagram.com/mileofthreads',
   telegram: 'https://t.me/mileofthreads',
@@ -17,9 +20,8 @@ export const links = {
 
   // Home-page sections
   hero: '/#hero',
-  merch: '/#merch',
+  services: '/#services',
   studio: '/#studio',
   commission: '/#commission',
-  preview: '/#preview',
   orderProcess: '/#order-process',
 } as const;

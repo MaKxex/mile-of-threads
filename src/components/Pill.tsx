@@ -27,7 +27,7 @@ export function Pill(props: PillProps) {
     props.size === 'sm'
       ? 'h-[38px] px-7 text-caption'
       : props.size === 'lg'
-        ? 'h-16 gap-3 px-12 text-xl phone:h-14 phone:px-9 phone:text-lg'
+        ? 'h-16 gap-3 px-12 text-xl phone:h-12 phone:px-5 phone:text-[clamp(13px,4.2vw,16px)]'
         : 'h-11 px-8 text-base',
     props.class,
   ];
@@ -38,7 +38,7 @@ export function Pill(props: PillProps) {
         <span
           class={[
             'flex shrink-0 transition-transform duration-150 ease-snappy [&>svg]:size-full',
-            props.size === 'lg' ? 'size-5' : 'size-3.75',
+            props.size === 'lg' ? 'size-5 phone:hidden' : 'size-3.75',
             props.lift && 'group-hover:-translate-y-0.5',
             props.tight && '-mr-1',
           ]}

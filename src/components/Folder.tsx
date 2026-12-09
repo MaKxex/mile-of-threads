@@ -20,6 +20,8 @@ export interface FolderProps {
   color?: string;
   paperColor?: string;
   tabPosition?: 'left' | 'center' | 'right';
+  /** Only the photos: the folder body is hidden and the pile/fan sit in its place. */
+  bare?: boolean;
   layout?: 'spread' | 'stack' | 'row';
   size?: number;
   openOn?: 'click' | 'hover';
@@ -50,6 +52,7 @@ type Phase = 'open' | 'receive' | 'peek' | 'rest';
 
 interface Geometry {
   book: boolean;
+  bare: boolean;
   scale: number;
   w: number;
   h: number;
@@ -384,6 +387,7 @@ const measureFolder = (
   const docW = book ? w * 0.8 : w * 0.54;
   return {
     book,
+    bare: false,
     scale,
     w,
     h,
@@ -1015,7 +1019,8 @@ const placeFlap = (
   const rest = FLAP_REST[rank] ?? FLAP_REST[FLAP_REST.length - 1];
   const floor = g.tabH + g.h - 5 * g.scale - g.docH / 2;
   if (phase === 'open') {
-    const lift = g.tabH - g.h * 0.02;
+    // Bare: fan out in place, level with the pile, instead of up out of the folder.
+    const lift = g.bare ? floor - g.h * 0.06 : g.tabH - g.h * 0.02;
     if (layout === 'stack') {
       const strip = Math.min(30 * g.scale, (g.h * 0.62) / Math.max(1, count - 1));
       const fit = 1.04 - rank * 0.05;
@@ -1096,9 +1101,10 @@ export default function Folder(props: FolderProps) {
   });
 
   const scale = createMemo(() => Math.max(0.3, Number(props.size ?? 1) || 1));
-  const g = createMemo(() =>
-    measureFolder(book(), scale(), labelWidth(), Boolean(props.label), props.tabPosition ?? 'right')
-  );
+  const g = createMemo(() => {
+    const geometry = measureFolder(book(), scale(), labelWidth(), Boolean(props.label), props.tabPosition ?? 'right');
+    return props.bare ? { ...geometry, bare: true } : geometry;
+  });
   const total = () => g().tabH + g().h;
   const view = createMemo<View>(() => {
     const geometry = g();
@@ -1850,7 +1856,8 @@ export default function Folder(props: FolderProps) {
       if (overFolder(state.deskX, state.deskY)) {
         const entering = item.place === 'out' || item.elevated;
         item.place = 'inside';
-        if (entering && !reduce) {
+        // Bare: no pocket to drop into, so it just springs from where it was let go to its slot.
+        if (entering && !reduce && !s.g.bare) {
           item.insertUntil = time + 0.24 / s.speed;
           item.insertFrom = s.g.book ? (state.front.value < -90 ? null : 'side') : 'top';
           if (!item.insertFrom) item.insertUntil = 0;
@@ -2147,6 +2154,7 @@ export default function Folder(props: FolderProps) {
       class={['folder-root', props.className]}
       data-mode={book() ? 'book' : 'flap'}
       data-variant={variant()}
+      data-bare={props.bare ? '' : undefined}
       data-theme={props.theme === 'light' ? 'light' : 'dark'}
       data-open={isOpen() ? '' : undefined}
       data-gl={glass() && gpu() ? '' : undefined}

@@ -8,7 +8,9 @@
     "build": "vite build",
     "serve": "vite preview",
     "test": "vitest",
-    "lint": "oxlint src"
+    "lint": "oxlint src",
+    "deploy": "vite build && wrangler deploy",
+    "preview": "vite build && wrangler dev"
   },
   "license": "MIT",
   "devDependencies": {
@@ -23,7 +25,8 @@
     "oxlint": "~1.92.0",
     "typescript": "^7.0.2",
     "vite": "^8.1.5",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.171.1"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",

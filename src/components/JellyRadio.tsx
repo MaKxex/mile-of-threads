@@ -246,7 +246,7 @@ export default function JellyRadio(props: JellyRadioProps) {
   createEffect(at, value => {
     if (applied === value) return;
     applied = value;
-    apply(value, true);
+    apply(value, false);
   });
 
   onSettled(() => {

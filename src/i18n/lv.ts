@@ -7,8 +7,9 @@ export const lv: RawDict = {
   nav: {
     primary: 'Galvenā izvēlne',
     jump: 'Pāriet uz sadaļu',
+    menu: 'Izvēlne',
     language: 'Valoda',
-    merch: 'Merčs',
+    services: 'Pakalpojumi',
     studio: 'Studija',
     partners: 'Partneri',
     order: 'Pasūtījums',
@@ -58,8 +59,19 @@ export const lv: RawDict = {
   },
   previewAlt:
     'Košs studijas kadrs no augšas ar mašīnizšuvuma diegu spolēm un atlasa spolītēm mandarīna, fuksīna, dzeltenā un elektriski zilā krāsā, skaidra saulaina pop estētika',
+  services: {
+    region: 'Mūsu pakalpojumi',
+    title: 'Mūsu <accent>pakalpojumi</accent>',
+    logo: { title: 'Logotipa izšūšana' },
+    merch: { title: 'Merčs zem atslēgas' },
+    patches: { title: 'Ševronu un ielāpu izgatavošana' },
+    headwear: { title: 'Izšūšana uz beisbola cepurēm, kepkām, panamām un cepurēm' },
+    custom: { title: 'Individuāls izšuvums (no 1 gab.)' },
+    accessories: { title: 'Izšūšana uz aksesuāriem' },
+  },
   stats: {
     region: 'Studijas skaitļi',
+    title: 'Studija <accent>skaitļos</accent>',
     orders: { label: 'Izpildīti pasūtījumi', sub: 'Piegādāts visā pasaulē apģērbu zīmoliem, studijām un merča izlaidumiem.' },
     years: { label: 'Gadi pieredzes', sub: 'Veltīti precīzai digitizēšanai un daudzgalvu mašīnizšūšanai.' },
     shades: { label: 'Diegu toņi', sub: 'Pantone atbilstoši viskozes, poliestera, neona un metāliskie diegi noliktavā.' },
@@ -130,6 +142,7 @@ export const lv: RawDict = {
     submit: 'Nosūtīt pieteikumu',
     thanks: 'Paldies! Drīzumā sazināsimies ar jums un nosūtīsim cenu un termiņus.',
     again: 'Nosūtīt vēl vienu pieteikumu',
+    alt: { title: 'Ērtāk rakstīt uzreiz?', intro: 'Uzrakstiet mums sev ērtā lietotnē, nevis aizpildiet veidlapu.' },
     q1: { title: 'Kam pieder apģērbs?', hint: 'Izvēlieties vienu variantu', ours: 'Nodrošiniet jūs', own: 'Būs mans apģērbs' },
     q2: {
       title: 'Apģērba veids?',

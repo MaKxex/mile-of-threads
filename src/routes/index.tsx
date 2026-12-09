@@ -7,6 +7,7 @@ import Hero from '../components/Hero';
 import Merch from '../components/Merch';
 import Partners from '../components/Partners';
 import QuoteBand from '../components/QuoteBand';
+import Services from '../components/Services';
 import Stats from '../components/Stats';
 import { t } from '../i18n';
 import { blur, noiseLevel, preset } from '../state/studio';
@@ -49,17 +50,19 @@ export default function Home() {
       </div>
 
       <Hero />
-      <main class="relative z-1">
+      <main class="relative z-1 overflow-x-clip">
         <div class="main-container">
+          <Services />
           <Stats />
           <OrderProcess />
-          {/* <Merch /> */}
           <Memories />
           <Partners />
         </div>
         <QuoteBand />
+        <div class="main-container">
+          <Footer />
+        </div>
       </main>
-      <Footer />
     </>
   );
 }

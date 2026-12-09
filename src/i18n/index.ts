@@ -44,7 +44,7 @@ const dicts = {
   lv: i18n.flatten(lv),
 };
 
-/** Reactive translator: `t('nav.merch')` re-evaluates when the locale changes. */
+/** Reactive translator: `t('nav.services')` re-evaluates when the locale changes. */
 export const t = i18n.translator(() => dicts[locale()], i18n.resolveTemplate);
 
 export type TKey = Parameters<typeof t>[0];

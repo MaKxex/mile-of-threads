@@ -102,6 +102,29 @@ export const STEPS: { key: StepKey; wash: PackKey }[] = [
   { key: 'run', wash: 'tangerine' },
 ];
 
+export type ServiceKey = 'logo' | 'merch' | 'patches' | 'headwear' | 'custom' | 'accessories';
+
+// Work samples dropped into every service folder.
+const SERVICE_PHOTOS = [
+  '/services/patch-anime.webp',
+  '/services/patch-love.webp',
+  '/services/patch-breakdown.webp',
+  '/services/patch-nostradamus.png',
+  '/services/patch-elf.webp',
+  '/services/tote.webp',
+];
+
+const servicePhotos = (shift: number) => [...SERVICE_PHOTOS.slice(shift), ...SERVICE_PHOTOS.slice(0, shift)];
+
+export const SERVICES: { key: ServiceKey; images: string[] }[] = [
+  { key: 'logo', images: servicePhotos(0) },
+  { key: 'merch', images: servicePhotos(1) },
+  { key: 'patches', images: servicePhotos(2) },
+  { key: 'headwear', images: servicePhotos(3) },
+  { key: 'custom', images: servicePhotos(4) },
+  { key: 'accessories', images: servicePhotos(5) },
+];
+
 export const PREVIEW_IMG ={ src: '/hero/4.jpg' };
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [

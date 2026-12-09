@@ -98,7 +98,14 @@ export const Telegram = (p: IconProps) => (
   </Svg>
 );
 
-export const Etsy = (p: IconProps) => (
+export const Mail = (p: IconProps) => (
+  <Svg class={p.class}>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M4 7.5l8 6 8-6" />
+  </Svg>
+);
+
+export const Etsy =(p: IconProps) => (
   <Svg class={p.class}>
     <path d="M16 5H9v14h7" />
     <path d="M9 12h5" />

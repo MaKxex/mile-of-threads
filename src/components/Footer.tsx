@@ -12,17 +12,10 @@ const SOCIAL = [
 
 export default function Footer() {
   return (
-    <footer class="relative z-1 flex min-h-126 flex-col items-center bg-band-footer px-gutter pt-37 pb-12 text-center phone:pt-25 phone:pb-10">
-      <nav aria-label={t('footer.legal')} class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-caption text-ink-muted">
-        <a href={links.requisites} class="underline-offset-4 hover:text-ink hover:underline">
-          {t('footer.requisites')}
-        </a>
-        <a href={links.privacy} class="underline-offset-4 hover:text-ink hover:underline">
-          {t('footer.privacy')}
-        </a>
-      </nav>
+    <footer class="relative z-1 grid grid-cols-[1fr_auto_1fr] items-center gap-y-4 py-6 text-caption phone:grid-cols-1 phone:justify-items-center phone:text-center">
+      <p class="text-ink-subtle phone:order-3">© mile of Threads 2026</p>
 
-      <ul aria-label={t('footer.social')} class="mt-8 flex list-none items-center justify-center gap-2 p-0">
+      <ul aria-label={t('footer.social')} class="flex list-none items-center justify-center gap-2 p-0 phone:order-1">
         <For each={SOCIAL}>
           {(s) => (
             <li>
@@ -40,7 +33,14 @@ export default function Footer() {
         </For>
       </ul>
 
-      <p class="mt-30 text-caption text-ink-subtle phone:mt-18">© mile of Threads 2026</p>
+      <nav aria-label={t('footer.legal')} class="flex flex-wrap justify-end gap-x-8 gap-y-2 text-ink-muted phone:order-2 phone:justify-center">
+        <a href={links.requisites} class="underline-offset-4 hover:text-ink hover:underline">
+          {t('footer.requisites')}
+        </a>
+        <a href={links.privacy} class="underline-offset-4 hover:text-ink hover:underline">
+          {t('footer.privacy')}
+        </a>
+      </nav>
     </footer>
   );
 }

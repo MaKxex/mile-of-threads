@@ -8,8 +8,9 @@ export const en = {
   nav: {
     primary: 'Primary',
     jump: 'Jump to section',
+    menu: 'Menu',
     language: 'Language',
-    merch: 'Merch',
+    services: 'Services',
     studio: 'Studio',
     partners: 'Partners',
     order: 'Order',
@@ -59,8 +60,19 @@ export const en = {
   },
   previewAlt:
     'Vibrant studio flat-lay of brightly colored machine embroidery thread cones and satin spools in tangerine, magenta, yellow, and electric blue, crisp sunlit pop aesthetic',
+  services: {
+    region: 'Our services',
+    title: 'Our <accent>services</accent>',
+    logo: { title: 'Logo embroidery' },
+    merch: { title: 'Turnkey merch' },
+    patches: { title: 'Chevrons & patches' },
+    headwear: { title: 'Embroidery on baseball caps, caps, panamas & beanies' },
+    custom: { title: 'Custom embroidery (from 1 piece)' },
+    accessories: { title: 'Embroidery on accessories' },
+  },
   stats: {
     region: 'Studio numbers',
+    title: 'Studio <accent>in numbers</accent>',
     orders: { label: 'Completed Orders', sub: 'Delivered worldwide for apparel labels, studios, and merch drops.' },
     years: { label: 'Years Experience', sub: 'Dedicated to precision digitizing and multi-head machine embroidery.' },
     shades: { label: 'Thread Shades', sub: 'Pantone-matched rayon, polyester, neon, and metallic cones in stock.' },
@@ -131,6 +143,7 @@ export const en = {
     submit: 'Send request',
     thanks: 'Thanks! We will get back to you with a price and timeline shortly.',
     again: 'Send another request',
+    alt: { title: 'Prefer to write directly?', intro: 'Message us in your favorite app instead of filling in the form.' },
     q1: { title: 'Whose garments?', hint: 'Choose one option', ours: 'We supply them', own: 'I will bring my own' },
     q2: {
       title: 'Type of garment?',
