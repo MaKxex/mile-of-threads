@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { ArrowLeft, ArrowRight, Upload } from './icons';
 import JellyRadio from './JellyRadio';
 import { Pill } from './Pill';
+import { Turnstile } from './Turnstile';
 
 const ITEMS = ['tshirt', 'polo', 'hoodie', 'sweatshirt', 'longsleeve', 'other'] as const;
 const SPOTS = ['frontS', 'frontM', 'frontL', 'backS', 'backM', 'backL', 'other'] as const;
@@ -12,7 +13,7 @@ const LAST = STEP_IDS.length - 1;
 const MAX_QTY = 100000;
 
 type Channel = (typeof CHANNELS)[number];
-type ErrKey = 'pick' | 'file' | 'notes' | Channel;
+type ErrKey = 'pick' | 'file' | 'notes' | 'captcha' | Channel;
 
 const FIELD_TYPE: Record<Channel, 'text' | 'email' | 'tel'> = { telegram: 'text', email: 'email', phone: 'tel' };
 const FIELD_AUTOCOMPLETE: Record<Channel, string> = { telegram: 'off', email: 'email', phone: 'tel' };
@@ -57,6 +58,7 @@ export default function RequestForm() {
   const [done, setDone] = createSignal(false);
   const [error, setError] = createSignal<ErrKey | ''>('');
   const [files, setFiles] = createSignal<File[]>([]);
+  const [captchaToken, setCaptchaToken] = createSignal('');
   const [form, setForm] = createStore({
     owner: '' as '' | 'ours' | 'own',
     items: [] as string[],
@@ -101,7 +103,9 @@ export default function RequestForm() {
         if (form.describe && !form.notes.trim()) return 'notes';
         return '';
       case LAST:
-        return contactOk(form.channel, form.contact) ? '' : form.channel;
+        if (!contactOk(form.channel, form.contact)) return form.channel;
+        if (!captchaToken()) return 'captcha';
+        return '';
       default:
         return '';
     }
@@ -122,6 +126,7 @@ export default function RequestForm() {
 
   const back = () => {
     touch();
+    if (step() === LAST) setCaptchaToken('');
     setStep(Math.max(0, step() - 1));
   };
 
@@ -139,6 +144,7 @@ export default function RequestForm() {
       s.urgent = false;
     });
     setFiles([]);
+    setCaptchaToken('');
     setStep(0);
     setDone(false);
   };
@@ -414,6 +420,15 @@ export default function RequestForm() {
                   />
                   {t('quote.q6.urgent')}
                 </label>
+                <Turnstile
+                  variant="auto"
+                  onVerify={(token) => {
+                    setCaptchaToken(token);
+                    if (error() === 'captcha') touch();
+                  }}
+                  onExpire={() => setCaptchaToken('')}
+                  onError={() => setCaptchaToken('')}
+                />
               </Match>
             </Switch>
           </div>

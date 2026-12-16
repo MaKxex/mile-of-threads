@@ -196,6 +196,7 @@ export const en = {
       telegram: 'Enter a valid Telegram username (at least 5 characters).',
       email: 'Please enter a valid email address.',
       phone: 'Please enter a valid phone number.',
+      captcha: 'Please complete the captcha to continue.',
     },
   },
 };

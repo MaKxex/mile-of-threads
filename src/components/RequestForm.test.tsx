@@ -1,7 +1,15 @@
 import { flush } from 'solid-js';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import RequestForm from './RequestForm';
+
+vi.mock('./Turnstile', () => ({
+  Turnstile: (props: { onVerify: (token: string) => void }) => (
+    <button type="button" onClick={() => props.onVerify('test-token')}>
+      Verify captcha
+    </button>
+  ),
+}));
 
 const click = (name: string | RegExp) => {
   const el = screen.queryByRole('button', { name }) ?? screen.getByRole('radio', { name });
@@ -66,6 +74,10 @@ it('walks through all six steps, validating each, then shows the thank-you', () 
 
   fireEvent.input(contact, { target: { value: 'me@example.com' } });
   flush();
+  click('Send request');
+  expect(screen.getByRole('alert')).toHaveTextContent('complete the captcha');
+  click('Verify captcha');
+  expect(screen.getByRole('alert')).toHaveTextContent('');
   click('Send request');
   expect(screen.getByRole('status')).toHaveTextContent('Thanks!');
 });

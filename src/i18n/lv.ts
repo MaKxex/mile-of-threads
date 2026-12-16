@@ -195,6 +195,7 @@ export const lv: RawDict = {
       telegram: 'Ievadiet derīgu Telegram lietotājvārdu (vismaz 5 rakstzīmes).',
       email: 'Lūdzu, ievadiet derīgu e-pasta adresi.',
       phone: 'Lūdzu, ievadiet derīgu tālruņa numuru.',
+      captcha: 'Lūdzu, apstipriniet, ka neesat robots.',
     },
   },
 };
