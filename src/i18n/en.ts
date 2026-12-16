@@ -3,7 +3,7 @@
 // (both rendered by <Rich> in components/Rich.tsx).
 export const en = {
   meta: {
-    title: 'Loop & Needle — Playful Machine Embroidery Studio',
+    title: 'Mile of Threads — Playful Machine Embroidery Studio',
   },
   nav: {
     primary: 'Primary',
@@ -18,7 +18,11 @@ export const en = {
   hero: {
     line1: 'Bold <accent>stitches</accent>',
     line2: 'at machine speed',
-    threadLibrary: 'Thread Library',
+    works: {
+      zimjuDraugi: { title: 'Zīmju Draugi', alt: 'Black tote bag with a white embroidered Zīmju Draugi hand logo' },
+      totoro: { title: 'Totoro', alt: 'Mustard yellow tote bag with a colorful embroidered Totoro and flowers' },
+      holokraken: { title: 'Holokraken', alt: 'Black t-shirt with small orange embroidered Holokraken lettering on the chest' },
+    },
     cta: 'Start a production run',
   },
   orderProcess: {
@@ -58,8 +62,6 @@ export const en = {
       alt: 'Overhead studio shot of whimsical swirling typography digitized and machine embroidered in candy pink, sky blue, and butter yellow rayon thread, bright playful aesthetic',
     },
   },
-  previewAlt:
-    'Vibrant studio flat-lay of brightly colored machine embroidery thread cones and satin spools in tangerine, magenta, yellow, and electric blue, crisp sunlit pop aesthetic',
   services: {
     region: 'Our services',
     title: 'Our <accent>services</accent>',

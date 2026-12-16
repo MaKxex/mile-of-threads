@@ -41,6 +41,8 @@ export interface FolderProps {
   frost?: number;
   closeOnOutsideClick?: boolean;
   theme?: 'dark' | 'light';
+  /** Render the glass front with WebGL (default) or fall back to CSS backdrop-filter. */
+  webgl?: boolean;
   className?: string;
   style?: JSX.CSSProperties;
   children?: JSX.Element;
@@ -1748,7 +1750,10 @@ export default function Folder(props: FolderProps) {
         if (!node) return;
         node.style.transform = toCss(matrix);
         node.style.zIndex = String(layer);
-        node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
+        // Bare photos carry a drop-shadow filter: pin the raster while they move so a
+        // changing scale doesn't re-filter them every frame; only the zoomed photo re-rasterizes sharp.
+        if (s.g.bare) node.style.willChange = item.layer === 'focus' ? 'auto' : 'transform';
+        else node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
         node.style.opacity = item.alpha.value < 0.995 ? Math.max(0, item.alpha.value).toFixed(3) : '';
       });
 
@@ -2075,7 +2080,25 @@ export default function Folder(props: FolderProps) {
     disposed = true;
   });
 
-  createEffect(glass, isGlass => {
+  // Each glass folder owns a WebGL context; keep one only while it is near the viewport.
+  const [near, setNear] = createSignal(false);
+  onSettled(() => {
+    const root = rootEl;
+    if (!root || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return undefined;
+    }
+    const watcher = new IntersectionObserver(
+      entries => setNear(entries[entries.length - 1].isIntersecting),
+      { rootMargin: '400px 0px' }
+    );
+    watcher.observe(root);
+    return () => watcher.disconnect();
+  });
+
+  createEffect(
+    () => glass() && near() && (props.webgl ?? true),
+    isGlass => {
     if (!isGlass) return undefined;
     const canvas = glassEl;
     if (!canvas) return undefined;
@@ -2096,7 +2119,8 @@ export default function Folder(props: FolderProps) {
       if (glassRenderer === renderer) glassRenderer = null;
       if (!disposed) setGpu(false);
     };
-  });
+    }
+  );
 
   const toggle = () => {
     if (engine?.blur()) return;

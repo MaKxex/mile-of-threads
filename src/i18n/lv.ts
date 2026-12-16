@@ -2,7 +2,7 @@ import type { RawDict } from './en';
 
 export const lv: RawDict = {
   meta: {
-    title: 'Loop & Needle — rotaļīga mašīnizšūšanas studija',
+    title: 'Mile of Threads — rotaļīga mašīnizšūšanas studija',
   },
   nav: {
     primary: 'Galvenā izvēlne',
@@ -17,7 +17,11 @@ export const lv: RawDict = {
   hero: {
     line1: 'Drosmīgi <accent>dūrieni</accent>',
     line2: 'mašīnas ātrumā',
-    threadLibrary: 'Diegu bibliotēka',
+    works: {
+      zimjuDraugi: { title: 'Zīmju Draugi', alt: 'Melna auduma soma ar baltu izšūtu Zīmju Draugi rokas logotipu' },
+      totoro: { title: 'Totoro', alt: 'Sinepju dzeltena auduma soma ar krāsainu izšūtu Totoro un ziediem' },
+      holokraken: { title: 'Holokraken', alt: 'Melns T-krekls ar mazu oranžu izšūtu Holokraken uzrakstu uz krūtīm' },
+    },
     cta: 'Sākt ražošanas tirāžu',
   },
   orderProcess: {
@@ -57,8 +61,6 @@ export const lv: RawDict = {
       alt: 'Studijas uzņēmums no augšas: untumaina virpuļojoša tipogrāfija, digitizēta un mašīnizšūta konfekšu rozā, debeszilos un sviesta dzeltenos viskozes diegos, spilgta rotaļīga estētika',
     },
   },
-  previewAlt:
-    'Košs studijas kadrs no augšas ar mašīnizšuvuma diegu spolēm un atlasa spolītēm mandarīna, fuksīna, dzeltenā un elektriski zilā krāsā, skaidra saulaina pop estētika',
   services: {
     region: 'Mūsu pakalpojumi',
     title: 'Mūsu <accent>pakalpojumi</accent>',

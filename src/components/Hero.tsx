@@ -1,6 +1,6 @@
 import { createSignal, For, onSettled, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { PACKS } from '../data/studio';
+import { HERO_WORKS } from '../data/studio';
 import { createPhone } from '../lib/media';
 import { links } from '../lib/links';
 import { t } from '../i18n';
@@ -30,11 +30,11 @@ const BLOOMS = [
 ];
 
 const carouselItems = () =>
-  PACKS.map((pack, i) => ({
-    src: `/hero/${i}.png`,
-    alt: t(`packs.${pack.key}.alt`),
-    title: t(`packs.${pack.key}.title`),
-  })).concat({ src: '/hero/4.jpg', alt: t('previewAlt'), title: t('hero.threadLibrary') });
+  HERO_WORKS.map((work) => ({
+    src: work.src,
+    alt: t(`hero.works.${work.key}.alt`),
+    title: t(`hero.works.${work.key}.title`),
+  }));
 
 const LINE =
   'block transition-[translate,letter-spacing] duration-700 ease-snappy js:translate-y-[105%] js:tracking-[-1px] ready:translate-y-0 ready:tracking-[-3px] phone:ready:tracking-[-2px]';
@@ -82,7 +82,7 @@ export default function Hero() {
       class="relative z-10 flex h-[98svh] w-full flex-col items-center overflow-hidden bg-hero-base pt-18 transition-colors duration-900 ease-snappy phone:pt-26.5"
     >
       <div
-        class="pointer-events-none absolute inset-[-12%] blur-(--hero-blur) brightness-(--hero-light) saturate-(--hero-sat) will-change-transform transition-[opacity,scale,filter] duration-[1200ms,1200ms,1000ms] ease-snappy js:scale-[1.06] js:opacity-0 ready:scale-100 ready:opacity-100"
+        class="pointer-events-none absolute inset-[-12%] blur-(--hero-blur) brightness-(--hero-light) saturate-(--hero-sat) will-change-transform transition-[opacity,scale,filter] duration-[1200ms,1200ms,1000ms] ease-snappy js:scale-[1.06] js:opacity-0 ready:scale-100 ready:opacity-100 phone:filter-none"
         aria-hidden="true"
       >
         <For each={BLOOMS}>
@@ -98,7 +98,7 @@ export default function Hero() {
         </For>
       </div>
       <Noise /> 
-      <div class="pointer-events-none absolute inset-0 bg-sheen mix-blend-soft-light" aria-hidden="true" />
+      <div class="pointer-events-none absolute inset-0 bg-sheen mix-blend-soft-light phone:hidden" aria-hidden="true" />
 
       <Header />
 

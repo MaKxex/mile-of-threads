@@ -1,6 +1,7 @@
 import { For } from 'solid-js';
 import { MEMORIES } from '../data/studio';
 import { t } from '../i18n';
+import { createPhone } from '../lib/media';
 import { canDrag } from '../lib/pointer';
 import { REVEAL_UP, reveal } from '../lib/reveal';
 import Folder from './Folder';
@@ -10,6 +11,8 @@ import { Rich } from './Rich';
 import { SectionTitle } from './SectionTitle';
 
 export default function Memories() {
+  const phone = createPhone();
+
   return (
     <section class="pt-[180px] pb-40 phone:py-[110px]" id="studio" aria-label={t('memories.region')}>
       <div class="text-center">
@@ -26,6 +29,8 @@ export default function Memories() {
                 label={t(`memories.${memory.key}.title`)}
                 color={memory.color}
                 variant="glass"
+                webgl={!phone()}
+                intro={false}
                 tabPosition="right"
                 zoomScale={1.9}
                 draggable={canDrag()}

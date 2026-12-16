@@ -112,6 +112,9 @@ const SERVICE_PHOTOS = [
   '/services/patch-nostradamus.png',
   '/services/patch-elf.webp',
   '/services/tote.webp',
+  '/Gemini_Generated_Image_92246u92246u9224.png',
+  '/Gemini_Generated_Image_n1j7kdn1j7kdn1j7.png',
+  '/Gemini_Generated_Image_e70bxpe70bxpe70b.png',
 ];
 
 const servicePhotos = (shift: number) => [...SERVICE_PHOTOS.slice(shift), ...SERVICE_PHOTOS.slice(0, shift)];
@@ -125,7 +128,14 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   { key: 'accessories', images: servicePhotos(5) },
 ];
 
-export const PREVIEW_IMG ={ src: '/hero/4.jpg' };
+export type HeroWorkKey = 'zimjuDraugi' | 'holokraken' | 'totoro';
+
+// Real client work shown in the hero carousel; text lives in i18n under `hero.works.<key>`.
+export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
+  { key: 'zimjuDraugi', src: '/Gemini_Generated_Image_n1j7kdn1j7kdn1j7.png' },
+  { key: 'holokraken', src: '/Gemini_Generated_Image_e70bxpe70bxpe70b.png' },
+  { key: 'totoro', src: '/pomelli_photoshoot_image_4_5_1208 (1).png' },
+];
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [
   { key: 'orders', num: '700', unit: '+' },
@@ -140,24 +150,47 @@ export const MERCH: { key: MerchKey; img: string }[] = [
   { key: 'bomber', img: '/merch/2.jpg' },
 ];
 
-// Placeholder photos — swap `images` for real work samples per folder.
-const MEMORY_POOL = [
-  '/hero/0.jpg',
-  '/hero/1.jpg',
-  '/hero/2.jpg',
-  '/hero/3.jpg',
-  '/hero/4.jpg',
-  ...MERCH.map((m) => m.img),
-  ...PACKS.map((p) => p.img),
-];
-const memoryImages = (from: number, count: number) => Array.from({ length: count }, (_, i) => MEMORY_POOL[(from + i) % MEMORY_POOL.length]!);
-
 // Folders of the "memories" gallery; display text lives in i18n under `memories.<key>`.
 export const MEMORIES: { key: MemoryKey; color: string; images: string[] }[] = [
-  { key: 'pets', color: '#ff2e93', images: memoryImages(0, 6) },
-  { key: 'family', color: '#ff4d2e', images: memoryImages(2, 4) },
-  { key: 'kids', color: '#3a86ff', images: memoryImages(4, 5) },
-  { key: 'flowers', color: '#8338ec', images: memoryImages(5, 3) },
-  { key: 'names', color: '#00b4d8', images: memoryImages(1, 4) },
-  { key: 'places', color: '#f4a300', images: memoryImages(3, 10) },
+  {
+    key: 'pets',
+    color: '#ff2e93',
+    images: ['/memories/IMG_3185.JPG'],
+  },
+  {
+    key: 'family',
+    color: '#ff4d2e',
+    images: ['/memories/photo_2025-08-22_16-07-30.jpg'],
+  },
+  {
+    key: 'kids',
+    color: '#3a86ff',
+    images: [
+      '/memories/iap_640x640.8231128922_39pl0gnx.webp',
+      '/memories/iap_640x640.5763752178_t7f02cjq.webp',
+      '/memories/photo_2026-10-06_01-12-16.jpg',
+      '/memories/Gemini_Generated_Image_rh67rqrh67rqrh67.jpeg',
+    ],
+  },
+  {
+    key: 'flowers',
+    color: '#8338ec',
+    images: ['/memories/iap_640x640.7781221582_q7r0y2m0.webp'],
+  },
+  {
+    key: 'names',
+    color: '#00b4d8',
+    images: [
+      '/memories/DSC_0809-2.jpg.png',
+      '/memories/652206817_18074219000533593_5688057878348190944_n.jpg',
+      '/memories/MCTF-158.jpg',
+      '/memories/IMG_8615.JPG',
+      '/memories/IMG_8401.JPG',
+    ],
+  },
+  {
+    key: 'places',
+    color: '#f4a300',
+    images: ['/memories/photo_2025-08-22_16-10-39 (2).jpg'],
+  },
 ];

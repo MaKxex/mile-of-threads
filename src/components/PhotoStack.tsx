@@ -9,6 +9,7 @@ export default function PhotoStack(props: { images: string[]; alt?: string }) {
   return (
     <Folder
       bare
+      intro={false}
       zoomScale={1.9}
       draggable={canDrag()}
       items={props.images.map((image) => ({ image, alt: props.alt }))}
