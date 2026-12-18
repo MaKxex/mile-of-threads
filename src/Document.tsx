@@ -25,7 +25,7 @@ export default function Document(props: ParentProps) {
           content="Bold machine embroidery, 3D puff, chenille and bulk merch, digitized in-house."
         />
         <meta property="og:url" content="https://mileofthreads.com/" />
-        <meta property="og:image" content="https://mileofthreads.com/hero/4.jpg" />
+        <meta property="og:image" content="https://mileofthreads.com/hero-work-4.webp" />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href="https://mileofthreads.com/" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

@@ -109,12 +109,12 @@ const SERVICE_PHOTOS = [
   '/services/patch-anime.webp',
   '/services/patch-love.webp',
   '/services/patch-breakdown.webp',
-  '/services/patch-nostradamus.png',
+  '/services/patch-nostradamus.webp',
   '/services/patch-elf.webp',
   '/services/tote.webp',
-  '/Gemini_Generated_Image_92246u92246u9224.png',
-  '/Gemini_Generated_Image_n1j7kdn1j7kdn1j7.png',
-  '/Gemini_Generated_Image_e70bxpe70bxpe70b.png',
+  '/services/service-extra.webp',
+  '/hero-work-1.webp',
+  '/hero-work-2.webp',
 ];
 
 const servicePhotos = (shift: number) => [...SERVICE_PHOTOS.slice(shift), ...SERVICE_PHOTOS.slice(0, shift)];
@@ -132,10 +132,10 @@ export type HeroWorkKey = 'zimjuDraugi' | 'holokraken' | 'totoro' | 'totoroHat';
 
 // Real client work shown in the hero carousel; text lives in i18n under `hero.works.<key>`.
 export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
-  { key: 'zimjuDraugi', src: '/Gemini_Generated_Image_n1j7kdn1j7kdn1j7.png' },
-  { key: 'holokraken', src: '/Gemini_Generated_Image_e70bxpe70bxpe70b.png' },
-  { key: 'totoro', src: '/pomelli_photoshoot_image_4_5_1208 (1).png' },
-  { key: 'totoroHat', src: '/Gemini_Generated_Image_mtx2cjmtx2cjmtx2.png' },
+  { key: 'zimjuDraugi', src: '/hero-work-1.webp' },
+  { key: 'holokraken', src: '/hero-work-2.webp' },
+  { key: 'totoro', src: '/hero-work-3.webp' },
+  { key: 'totoroHat', src: '/hero-work-4.webp' },
 ];
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [
@@ -156,42 +156,42 @@ export const MEMORIES: { key: MemoryKey; color: string; images: string[] }[] = [
   {
     key: 'pets',
     color: '#ff2e93',
-    images: ['/memories/IMG_3185.JPG'],
+    images: ['/memories/IMG_3185.webp'],
   },
   {
     key: 'family',
     color: '#ff4d2e',
-    images: ['/memories/photo_2025-08-22_16-07-30.jpg'],
+    images: ['/memories/photo_2025-08-22_16-07-30.webp'],
   },
   {
     key: 'kids',
     color: '#3a86ff',
     images: [
-      '/memories/iap_640x640.8231128922_39pl0gnx.webp',
-      '/memories/iap_640x640.5763752178_t7f02cjq.webp',
-      '/memories/photo_2026-10-06_01-12-16.jpg',
-      '/memories/Gemini_Generated_Image_rh67rqrh67rqrh67.jpeg',
+      '/memories/kids-1.webp',
+      '/memories/kids-2.webp',
+      '/memories/photo_2026-10-06_01-12-16.webp',
+      '/memories/kids-4.webp',
     ],
   },
   {
     key: 'flowers',
     color: '#8338ec',
-    images: ['/memories/iap_640x640.7781221582_q7r0y2m0.webp'],
+    images: ['/memories/flowers-1.webp'],
   },
   {
     key: 'names',
     color: '#00b4d8',
     images: [
-      '/memories/DSC_0809-2.jpg.png',
-      '/memories/652206817_18074219000533593_5688057878348190944_n.jpg',
-      '/memories/MCTF-158.jpg',
-      '/memories/IMG_8615.JPG',
-      '/memories/IMG_8401.JPG',
+      '/memories/names-1.webp',
+      '/memories/names-2.webp',
+      '/memories/names-3.webp',
+      '/memories/names-4.webp',
+      '/memories/names-5.webp',
     ],
   },
   {
     key: 'places',
     color: '#f4a300',
-    images: ['/memories/photo_2025-08-22_16-10-39 (2).jpg'],
+    images: ['/memories/places-1.webp'],
   },
 ];

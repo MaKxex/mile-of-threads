@@ -1,6 +1,4 @@
-"use client";
-
-import { onSettled, Show } from "solid-js";
+﻿import { createEffect, createMemo, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { cn } from "@/lib/utils";
 
@@ -42,13 +40,9 @@ export const CLOUD_VARIANTS = {
 export type CloudVariant = keyof typeof CLOUD_VARIANTS;
 
 export const WEATHER_PRESETS = {
-  // clear: open sky with only a few tiny thin wisps
   clear: { overcast: 0, rain: 0, snow: 0, cloudCover: 0, deck: 0, storm: 0, wisps: 1 },
-  // overcast: grey blanket deck behind plenty of cumulus clouds
   overcast: { overcast: 1, rain: 0, snow: 0, cloudCover: 0.85, deck: 0.9, storm: 0.2, wisps: 0 },
-  // rain: heavy billowing storm deck and dark thunderclouds
   rain: { overcast: 1, rain: 1, snow: 0, cloudCover: 0.85, deck: 1, storm: 1, wisps: 0 },
-  // snow: soft pale winter deck with fewer, lighter clouds
   snow: { overcast: 0.85, rain: 0, snow: 1, cloudCover: 0.65, deck: 0.85, storm: 0.05, wisps: 0 },
 } as const;
 
@@ -57,25 +51,15 @@ export type WeatherVariant = keyof typeof WEATHER_PRESETS;
 export type CloudShaderProps = {
   className?: string;
   children?: JSX.Element;
-  /** Preset palette; individual color props override it. */
   variant?: CloudVariant;
-  /** Weather overlay: clear, overcast, rain or snow. */
   weather?: WeatherVariant;
-  /** Animation speed multiplier. 1 = default drift. */
   speed?: number;
-  /** Number of clouds (1-6). */
   count?: number;
-  /** Cloud tint color (hex or rgb string). */
   cloudColor?: string;
-  /** Sky color at the top (hex or rgb string). */
   skyTopColor?: string;
-  /** Sky color at the bottom (hex or rgb string). */
   skyBottomColor?: string;
-  /** Sun/moon glow and rim light color (hex or rgb string). */
   lightColor?: string;
-  /** Sun/moon glow intensity. */
   lightIntensity?: number;
-  /** Star visibility (0 = none, 1 = full). Enabled by the night variant. */
   stars?: number;
 };
 
@@ -88,12 +72,24 @@ void main() {
 }
 `;
 
-// Original cloud shader for Aceternity UI.
-// Each cloud is an asymmetric envelope (dome top, flat base) filled with
-// domain-warped billow noise. A second density sample above the pixel
-// approximates self-shadowing. Clouds drift horizontally and wrap around.
-const FRAG = `
+// Low-cost variant for phones / touch devices: fewer noise octaves, no
+// self-shadow resample and fewer foreground wisps. The high variant keeps the
+// original look with cheaper hashes and a lighter shadow pass.
+const makeFragment = (low: boolean) => {
+  const fbmSteps = low ? 2 : 3;
+  const billowSteps = low ? 3 : 4;
+  const shadowFbmSteps = low ? 1 : 2;
+  const shadowBillowSteps = low ? 1 : 2;
+  const fbmScale = (0.9375 / (1 - Math.pow(0.5, fbmSteps))).toFixed(4);
+  const billowScale = (0.96875 / (1 - Math.pow(0.5, billowSteps))).toFixed(4);
+  const shadowFbmScale = (0.9375 / (1 - Math.pow(0.5, shadowFbmSteps))).toFixed(4);
+  const shadowBillowScale = (0.96875 / (1 - Math.pow(0.5, shadowBillowSteps))).toFixed(4);
+  return `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 
 varying vec2 v_uv;
 
@@ -113,10 +109,9 @@ uniform float u_cloudCover;
 uniform float u_deck;
 uniform float u_storm;
 uniform float u_wisps;
-uniform float u_rows;
 
-// Overcast: desaturate toward neutral grey and dim slightly, preserving
-// the brightness the time-of-day palette already set.
+#define CLOUD_LOW ${low ? 1 : 0}
+
 vec3 overcastTone(vec3 c) {
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   vec3 grey = vec3(l) * vec3(0.92, 0.95, 1.0);
@@ -125,8 +120,11 @@ vec3 overcastTone(vec3 c) {
 
 const mat2 R = mat2(0.80, 0.60, -0.60, 0.80);
 
+// Cheap hash without sin(): materially faster on mobile fragment shaders.
 float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(41.31, 289.17))) * 26737.367);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 float vnoise(vec2 p) {
@@ -143,83 +141,112 @@ float vnoise(vec2 p) {
 float fbm(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < ${fbmSteps}; i++) {
     sum += amp * vnoise(p);
     p = R * p * 2.03 + 19.19;
     amp *= 0.5;
   }
-  return sum;
+  return sum * ${fbmScale};
 }
 
-// billow noise: sharp puffy ridges, like cauliflower cloud tops
 float billow(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < ${billowSteps}; i++) {
     sum += amp * (1.0 - abs(2.0 * vnoise(p) - 1.0));
     p = R * p * 2.11 + 13.37;
     amp *= 0.5;
   }
-  return sum;
+  return sum * ${billowScale};
 }
 
-// raw density for one cloud at point p
+float fbmShadow(vec2 p) {
+  float sum = 0.0;
+  float amp = 0.5;
+  for (int i = 0; i < ${shadowFbmSteps}; i++) {
+    sum += amp * vnoise(p);
+    p = R * p * 2.03 + 19.19;
+    amp *= 0.5;
+  }
+  return sum * ${shadowFbmScale};
+}
+
+float billowShadow(vec2 p) {
+  float sum = 0.0;
+  float amp = 0.5;
+  for (int i = 0; i < ${shadowBillowSteps}; i++) {
+    sum += amp * (1.0 - abs(2.0 * vnoise(p) - 1.0));
+    p = R * p * 2.11 + 13.37;
+    amp *= 0.5;
+  }
+  return sum * ${shadowBillowScale};
+}
+
 float cloudDensity(vec2 p, vec2 c, vec2 r, float seed, float t) {
   vec2 q = p - c;
-
-  // envelope: dome above the center, flat base below
   float ry = q.y > 0.0 ? r.y : r.y * 0.42;
   float env = 1.0 - length(vec2(q.x / r.x, q.y / ry));
   if (env < -0.35) return 0.0;
 
-  // domain-warped billow detail, moves with the cloud, evolves slowly
   vec2 dp = q * (2.4 / r.x) + seed;
   dp += 0.6 * vec2(
     fbm(dp * 1.4 + t * 0.04),
     fbm(dp * 1.4 + 7.7 - t * 0.03)
   );
   float detail = billow(dp * 1.6);
-
   return env + (detail - 0.62) * 0.62;
 }
 
-// shades one cloud and blends it over the current color
-vec3 shadeCloud(vec3 color, vec3 sky, vec2 p, vec2 c, vec2 r, float seed, float t, float dist) {
+float cloudDensityShadow(vec2 p, vec2 c, vec2 r, float seed, float t) {
+  vec2 q = p - c;
+  float ry = q.y > 0.0 ? r.y : r.y * 0.42;
+  float env = 1.0 - length(vec2(q.x / r.x, q.y / ry));
+  if (env < -0.35) return 0.0;
+
+  vec2 dp = q * (2.4 / r.x) + seed;
+  dp += 0.6 * vec2(
+    fbmShadow(dp * 1.4 + t * 0.04),
+    fbmShadow(dp * 1.4 + 7.7 - t * 0.03)
+  );
+  float detail = billowShadow(dp * 1.6);
+  return env + (detail - 0.62) * 0.62;
+}
+
+vec3 shadeCloud(vec3 color, vec3 sky, vec3 base, vec2 p, vec2 c, vec2 r, float seed, float t, float dist) {
   float d = cloudDensity(p, c, r, seed, t);
   if (d < 0.02) return color;
 
-  // sample density toward the sun (straight up) for self-shadowing
-  float dUp = cloudDensity(p + vec2(0.0, r.y * 0.55), c, r, seed, t);
+#if CLOUD_LOW
+  // Cheaper self-shadow: lower/denser parts are darker, thin tops catch light.
+  float rel = clamp((p.y - c.y) / max(r.y, 1e-4), -0.42, 1.0);
+  float occl = clamp(d * 0.55 + (0.35 - rel) * 0.6, 0.0, 1.0);
+#else
+  float dUp = cloudDensityShadow(p + vec2(0.0, r.y * 0.55), c, r, seed, t);
   float occl = clamp((dUp - d) * 1.1 + d * 0.55, 0.0, 1.0);
+#endif
 
-  vec3 base = overcastTone(u_cloud) * (1.0 - u_storm * 0.28);
   vec3 lit = base * 1.04;
   vec3 shadow = mix(base * 0.60, sky, 0.38);
   vec3 cloudCol = mix(lit, shadow, occl * 0.85);
 
   float alpha = smoothstep(0.02, 0.38, d);
 
-  // silver lining on thin edges, tinted by the light source
   float rim = smoothstep(0.02, 0.14, d) * (1.0 - smoothstep(0.14, 0.40, d));
   cloudCol += rim * u_light * 0.10 * (1.0 - u_overcast * 0.75);
 
-  // atmospheric perspective: far clouds fade into the sky
   cloudCol = mix(cloudCol, sky, dist * 0.35);
   alpha *= mix(1.0, 0.8, dist);
 
   return mix(color, cloudCol, alpha);
 }
 
-// one drifting cloud: horizontal wrap + gentle vertical bob
-vec3 cloudPass(vec3 color, vec3 sky, vec2 p, float aspect, float t,
+vec3 cloudPass(vec3 color, vec3 sky, vec3 base, vec2 p, float aspect, float t,
                float spd, float phase, float y, vec2 r, float seed, float dist) {
   float cx = mix(-r.x - 0.25, aspect + r.x + 0.25, fract(t * spd + phase));
-  // y is a fraction of the full page; scale by page height in viewport units.
-  float cy = y * max(u_rows, 1.0) + sin(t * 0.05 + phase * 6.2831) * 0.012;
-  return shadeCloud(color, sky, p, vec2(cx, cy), r, seed, t, dist);
+  float cy = y + sin(t * 0.05 + phase * 6.2831) * 0.012;
+  return shadeCloud(color, sky, base, p, vec2(cx, cy), r, seed, t, dist);
 }
 
-// falling rain streaks: thin slanted lines, wrapping cells, two layers
 float rainPass(vec2 p, float t, float cols, float rows, float speed, float seed) {
   vec2 q = vec2((p.x + p.y * 0.16) * cols + seed, p.y * rows + t * speed);
   vec2 id = floor(q);
@@ -238,8 +265,6 @@ float sdSeg(vec2 p, vec2 a, vec2 b) {
   return length(pa - ba * h);
 }
 
-// Crisp six-armed snowflake: fold to one 60-degree wedge, then measure
-// distance to the spoke and its two V branches.
 float crystalDist(vec2 v, float r) {
   const float SECTOR = 1.0471976;
   float ang = atan(v.y, v.x);
@@ -251,8 +276,6 @@ float crystalDist(vec2 v, float r) {
   return d;
 }
 
-// slow drifting snow: crisp snowflake glyphs mixed with small round specks,
-// no glow; each flake sways and tumbles on its own phase
 float snowPass(vec2 p, float t, float scale, float speed, float seed,
                float density, float crystalChance) {
   vec2 q = vec2(p.x * scale, (p.y + t * speed) * scale) + vec2(seed, seed * 1.7);
@@ -264,9 +287,7 @@ float snowPass(vec2 p, float t, float scale, float speed, float seed,
   vec2 v = f - pos;
   float rad = length(v);
   float sz = 0.03 + 0.04 * hash(id + 4.4);
-  // One screen pixel expressed in this layer's cell units: keeps the
-  // shapes smooth and at least ~1px wide instead of aliased hairlines.
-  float aa = scale * (max(u_rows, 1.0) / u_res.y);
+  float aa = scale / max(u_res.y, 1.0);
   float edge = aa * 1.1;
   float shape;
   if (hash(id + 9.2) < crystalChance) {
@@ -285,31 +306,26 @@ float snowPass(vec2 p, float t, float scale, float speed, float seed,
 }
 
 void main() {
-  // One continuous full-page sky. Coordinates use viewport-height units on
-  // both axes (isotropic, nothing tiled or repeated), so clouds stay crisp
-  // and keep their shape while the canvas spans the whole document.
-  float rows = max(u_rows, 1.0);
-  float aspect = (u_res.x / u_res.y) * rows;
-  vec2 p = vec2(v_uv.x * aspect, v_uv.y * rows);
+  // Fixed viewport-sized sky: coordinates are isotropic viewport heights.
+  float aspect = u_res.x / max(u_res.y, 1.0);
+  vec2 p = vec2(v_uv.x * aspect, v_uv.y);
   float t = u_time;
 
   vec3 skyBottom = overcastTone(u_skyBottom);
   vec3 sky = mix(skyBottom, overcastTone(u_skyTop), v_uv.y);
   vec3 color = sky;
 
-  // faint haze band near the horizon
+  vec3 cloudTone = overcastTone(u_cloud);
+  vec3 cloudBase = cloudTone * (1.0 - u_storm * 0.28);
+
   color = mix(color, skyBottom * 1.06, smoothstep(0.35, 0.0, v_uv.y) * 0.5);
   color *= 1.0 - u_storm * 0.12;
 
-  // soft moon/sun glow, upper area (top of the page), muted by cloud cover
-  vec2 sunPos = vec2(aspect * 0.78, rows - 0.08);
+  vec2 sunPos = vec2(aspect * 0.78, 1.0 - 0.08);
   float sunDist = length(p - sunPos);
   color += u_light * exp(-sunDist * sunDist * 5.0) * u_lightIntensity
     * (1.0 - u_overcast * 0.92) * (1.0 - u_storm * 0.35);
 
-  // night stars, sparse and twinkling, fading toward the horizon.
-  // They sit behind the cloud layers, so overcast/rain hide them only where
-  // the clouds are dense and let them peek through gaps.
   if (u_stars > 0.01) {
     vec2 sp = p * 36.0;
     vec2 cell = floor(sp);
@@ -324,80 +340,83 @@ void main() {
       * smoothstep(0.0, 0.1, v_uv.y);
   }
 
-  // thin cirrus streaks, stretched horizontally, high in the sky
   float cirrusBand = smoothstep(0.55, 0.8, v_uv.y) * (1.0 - smoothstep(0.9, 1.0, v_uv.y));
   if (u_cloudCover > 0.01 && cirrusBand > 0.01) {
     float streak = fbm(vec2(p.x * 1.6 - t * 0.006, p.y * 12.0));
     float wisp = smoothstep(0.52, 0.78, streak) * cirrusBand;
-    color = mix(color, overcastTone(u_cloud) * 0.98, wisp * 0.35 * smoothstep(0.0, 0.5, u_cloudCover));
+    color = mix(color, cloudTone * 0.98, wisp * 0.35 * smoothstep(0.0, 0.5, u_cloudCover));
   }
 
-  // clear-sky wisps: a few tiny, flat, semi-transparent cloudlets
   if (u_wisps > 0.01) {
-    color = mix(color, cloudPass(color, sky, p, aspect, t, 0.005, 0.14, 0.76, vec2(0.22, 0.022), 23.1, 0.35), 0.5 * u_wisps);
-    color = mix(color, cloudPass(color, sky, p, aspect, t, 0.007, 0.68, 0.58, vec2(0.16, 0.018), 67.4, 0.3), 0.42 * u_wisps);
-    color = mix(color, cloudPass(color, sky, p, aspect, t, 0.009, 0.40, 0.38, vec2(0.25, 0.024), 38.9, 0.25), 0.4 * u_wisps);
-    color = mix(color, cloudPass(color, sky, p, aspect, t, 0.004, 0.86, 0.86, vec2(0.14, 0.016), 51.2, 0.4), 0.38 * u_wisps);
-    color = mix(color, cloudPass(color, sky, p, aspect, t, 0.011, 0.27, 0.48, vec2(0.13, 0.015), 82.6, 0.3), 0.36 * u_wisps);
+    color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.005, 0.14, 0.76, vec2(0.22, 0.022), 23.1, 0.35), 0.5 * u_wisps);
+    color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.007, 0.68, 0.58, vec2(0.16, 0.018), 67.4, 0.3), 0.42 * u_wisps);
+    color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.009, 0.40, 0.38, vec2(0.25, 0.024), 38.9, 0.25), 0.4 * u_wisps);
+#if !CLOUD_LOW
+    color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.004, 0.86, 0.86, vec2(0.14, 0.016), 51.2, 0.4), 0.38 * u_wisps);
+    color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.011, 0.27, 0.48, vec2(0.13, 0.015), 82.6, 0.3), 0.36 * u_wisps);
+#endif
   }
 
-  // continuous overcast / storm cloud deck
   if (u_deck > 0.01) {
     vec2 q = vec2(p.x * 1.15, p.y * 2.1) + vec2(t * 0.008, 0.0);
-    float warp = fbm(q * 1.25 + t * 0.012);
-    vec2 qq = q + vec2(warp * 0.8, warp * 0.35);
-    float n = fbm(qq * 1.35 + vec2(t * 0.01, 0.0));
-    float bill = billow(qq * 1.8 + vec2(t * 0.004, warp));
-    float density = mix(n, bill, 0.25 + 0.55 * u_storm)
-      + (bill - 0.62) * (0.18 + 0.25 * u_storm);
+    float n;
+    float bill;
+    float density;
+    float shade;
     float lo = 0.62 - u_deck * 0.38;
     float hi = 0.86 - u_deck * 0.30;
+#if CLOUD_LOW
+    n = fbm(q * 1.35 + vec2(t * 0.01, 0.0));
+    bill = billow(q * 1.8 + vec2(t * 0.004, 0.0));
+    density = mix(n, bill, 0.25 + 0.55 * u_storm)
+      + (bill - 0.62) * (0.18 + 0.25 * u_storm);
+    shade = clamp(0.55 + (bill - 0.55) * 0.7 + (density - 0.55) * 0.55, 0.0, 1.0);
+#else
+    float warp = fbm(q * 1.25 + t * 0.012);
+    vec2 qq = q + vec2(warp * 0.8, warp * 0.35);
+    n = fbm(qq * 1.35 + vec2(t * 0.01, 0.0));
+    bill = billow(qq * 1.8 + vec2(t * 0.004, warp));
+    density = mix(n, bill, 0.25 + 0.55 * u_storm)
+      + (bill - 0.62) * (0.18 + 0.25 * u_storm);
+    float nUp = fbmShadow((qq + vec2(0.08, 0.16)) * 1.35 + vec2(t * 0.01, 0.0));
+    shade = clamp(0.55 + (nUp - n) * 4.0 + (bill - 0.55) * 0.5, 0.0, 1.0);
+#endif
     float cover = smoothstep(lo, hi, density) * u_deck;
-    // shading from a neighbouring density sample, like the cumulus pass
-    float nUp = fbm((qq + vec2(0.08, 0.16)) * 1.35 + vec2(t * 0.01, 0.0));
-    float shade = clamp(0.55 + (nUp - n) * 4.0 + (bill - 0.55) * 0.5, 0.0, 1.0);
-    vec3 deckBase = overcastTone(u_cloud) * (1.0 - u_storm * 0.25);
+    vec3 deckBase = cloudTone * (1.0 - u_storm * 0.25);
     vec3 deckLit = deckBase * mix(1.04, 0.86, u_storm);
     vec3 deckDark = mix(deckBase * 0.58, vec3(0.15, 0.17, 0.21), u_storm * 0.6);
     vec3 deckCol = mix(deckDark, deckLit, shade);
     color = mix(color, deckCol, cover);
   }
 
-  // cumulus layers: cloudCover (0 = cloudless clear sky) fades them in/out
   float cc = u_count * u_cloudCover;
   if (cc > 0.01) {
     float f = clamp(cc - 4.5, 0.0, 1.0);
-    // far layer: small, high, slow
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.006, 0.10, 0.96, vec2(0.20, 0.10), 43.7, 1.0), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.006, 0.10, 0.96, vec2(0.20, 0.10), 43.7, 1.0), f);
     }
     f = clamp(cc - 3.5, 0.0, 1.0);
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.008, 0.62, 0.88, vec2(0.24, 0.12), 71.3, 0.85), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.008, 0.62, 0.88, vec2(0.24, 0.12), 71.3, 0.85), f);
     }
-
-    // middle layer
     f = clamp(cc - 2.5, 0.0, 1.0);
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.011, 0.33, 0.68, vec2(0.34, 0.16), 17.3, 0.55), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.011, 0.33, 0.68, vec2(0.34, 0.16), 17.3, 0.55), f);
     }
     f = clamp(cc - 1.5, 0.0, 1.0);
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.013, 0.80, 0.50, vec2(0.30, 0.15), 29.9, 0.45), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.013, 0.80, 0.50, vec2(0.30, 0.15), 29.9, 0.45), f);
     }
-
-    // near layer: big, low, fast
     f = clamp(cc - 0.5, 0.0, 1.0);
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.016, 0.05, 0.34, vec2(0.46, 0.20), 91.1, 0.15), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.016, 0.05, 0.34, vec2(0.46, 0.20), 91.1, 0.15), f);
     }
     f = clamp(cc, 0.0, 1.0);
     if (f > 0.001) {
-      color = mix(color, cloudPass(color, sky, p, aspect, t, 0.020, 0.48, 0.14, vec2(0.56, 0.24), 57.2, 0.0), f);
+      color = mix(color, cloudPass(color, sky, cloudBase, p, aspect, t, 0.020, 0.48, 0.14, vec2(0.56, 0.24), 57.2, 0.0), f);
     }
   }
 
-  // precipitation sits in front of the clouds
   if (u_snow > 0.01) {
     float flake = snowPass(p, t, 30.0, 0.025, 2.3, 0.72, 0.15) * 0.6
       + snowPass(p, t, 20.0, 0.040, 9.7, 0.82, 0.45) * 0.8
@@ -413,6 +432,10 @@ void main() {
   gl_FragColor = vec4(color, 1.0);
 }
 `;
+};
+
+const FRAG_HIGH = makeFragment(false);
+const FRAG_LOW = makeFragment(true);
 
 function parseHex(color: string): [number, number, number] {
   const value = color.trim();
@@ -444,14 +467,66 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.warn("CloudShader compile error:", gl.getShaderInfoLog(shader));
     gl.deleteShader(shader);
     return null;
   }
   return shader;
 }
 
+type RGB = [number, number, number];
+type Palette = {
+  cloud: RGB;
+  skyTop: RGB;
+  skyBottom: RGB;
+  light: RGB;
+  lightIntensity: number;
+  stars: number;
+  overcast: number;
+  rain: number;
+  snow: number;
+  cloudCover: number;
+  deck: number;
+  storm: number;
+  wisps: number;
+};
+
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const lerpRgb = (a: RGB, b: RGB, k: number): RGB => [
+  lerp(a[0], b[0], k),
+  lerp(a[1], b[1], k),
+  lerp(a[2], b[2], k),
+];
+
 export const CloudShader = (props: CloudShaderProps) => {
   let canvasEl: HTMLCanvasElement | undefined;
+  let wakeLoop: (() => void) | null = null;
+
+  const palette = createMemo<Palette>(() => {
+    const preset = CLOUD_VARIANTS[props.variant ?? "day"];
+    const weatherPreset = WEATHER_PRESETS[props.weather ?? "clear"];
+    return {
+      cloud: parseHex(props.cloudColor ?? preset.cloudColor),
+      skyTop: parseHex(props.skyTopColor ?? preset.skyTopColor),
+      skyBottom: parseHex(props.skyBottomColor ?? preset.skyBottomColor),
+      light: parseHex(props.lightColor ?? preset.lightColor),
+      lightIntensity: props.lightIntensity ?? preset.lightIntensity,
+      stars: props.stars ?? preset.stars,
+      overcast: weatherPreset.overcast,
+      rain: weatherPreset.rain,
+      snow: weatherPreset.snow,
+      cloudCover: weatherPreset.cloudCover,
+      deck: weatherPreset.deck,
+      storm: weatherPreset.storm,
+      wisps: weatherPreset.wisps,
+    };
+  });
+  const speed = createMemo(() => props.speed ?? 1);
+  const requestedCount = createMemo(() => Math.min(6, Math.max(1, props.count ?? 6)));
+
+  createEffect(palette, () => wakeLoop?.());
+  createEffect(speed, () => wakeLoop?.());
+  createEffect(requestedCount, () => wakeLoop?.());
 
   onSettled(() => {
     const canvas = canvasEl;
@@ -461,11 +536,15 @@ export const CloudShader = (props: CloudShaderProps) => {
       alpha: false,
       antialias: false,
       premultipliedAlpha: false,
+      powerPreference: "low-power",
     });
     if (!gl) return;
 
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+    const compact = window.matchMedia?.("(max-width: 700px)").matches ?? false;
+    const lowPower = coarse || compact;
+    const frag = compile(gl, gl.FRAGMENT_SHADER, lowPower ? FRAG_LOW : FRAG_HIGH);
     const vert = compile(gl, gl.VERTEX_SHADER, VERT);
-    const frag = compile(gl, gl.FRAGMENT_SHADER, FRAG);
     if (!vert || !frag) return;
 
     const program = gl.createProgram();
@@ -474,7 +553,10 @@ export const CloudShader = (props: CloudShaderProps) => {
     gl.attachShader(program, frag);
     gl.bindAttribLocation(program, 0, "a_pos");
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.warn("CloudShader link error:", gl.getProgramInfoLog(program));
+      return;
+    }
     gl.useProgram(program);
 
     const buffer = gl.createBuffer();
@@ -504,92 +586,59 @@ export const CloudShader = (props: CloudShaderProps) => {
       deck: gl.getUniformLocation(program, "u_deck"),
       storm: gl.getUniformLocation(program, "u_storm"),
       wisps: gl.getUniformLocation(program, "u_wisps"),
-      rows: gl.getUniformLocation(program, "u_rows"),
     };
 
     let frame = 0;
     let running = true;
+    let visible = true;
+    let dirty = true;
+    let lastDraw = 0;
+    let lastScroll = -1e9;
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    // Quality is resolution-bounded: the sky is soft, so a smaller backbuffer
+    // is visually indistinguishable and far cheaper to fill on every frame.
+    const maxDpr = lowPower ? 1.25 : 1.5;
+    const maxPixels = lowPower ? 400_000 : 1_000_000;
+    const targetQuality = lowPower ? 0.9 : 1;
+    let adaptive = targetQuality;
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      const w = Math.max(1, Math.floor(width * dpr));
-      const h = Math.max(1, Math.floor(height * dpr));
+      const width = Math.max(1, canvas.clientWidth);
+      const height = Math.max(1, canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const budget = Math.sqrt(maxPixels / (width * height));
+      const scale = Math.min(dpr, budget) * adaptive;
+      const w = Math.max(1, Math.round(width * scale));
+      const h = Math.max(1, Math.round(height * scale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       gl.viewport(0, 0, w, h);
       gl.uniform2f(loc.res, w, h);
-      // Page height in viewport heights: keeps shader features crisp and
-      // screen-sized while the canvas spans the whole document.
-      const rows = Math.max(1, height / Math.max(1, window.innerHeight));
-      gl.uniform1f(loc.rows, rows);
+      dirty = true;
+      wake();
     };
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     window.addEventListener("resize", resize);
-    resize();
-
-    type RGB = [number, number, number];
-    type Palette = {
-      cloud: RGB;
-      skyTop: RGB;
-      skyBottom: RGB;
-      light: RGB;
-      lightIntensity: number;
-      stars: number;
-      overcast: number;
-      rain: number;
-      snow: number;
-      cloudCover: number;
-      deck: number;
-      storm: number;
-      wisps: number;
-    };
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-    const lerpRgb = (a: RGB, b: RGB, k: number): RGB => [
-      lerp(a[0], b[0], k),
-      lerp(a[1], b[1], k),
-      lerp(a[2], b[2], k),
-    ];
 
     const start = performance.now();
     let prevNow = start;
+    let animTime = 0;
     let current: Palette | undefined;
 
     const draw = (now: number) => {
-      if (!running) return;
-      const preset = CLOUD_VARIANTS[props.variant ?? "day"];
-      const weatherPreset = WEATHER_PRESETS[props.weather ?? "clear"];
-      const target: Palette = {
-        cloud: parseHex(props.cloudColor ?? preset.cloudColor),
-        skyTop: parseHex(props.skyTopColor ?? preset.skyTopColor),
-        skyBottom: parseHex(props.skyBottomColor ?? preset.skyBottomColor),
-        light: parseHex(props.lightColor ?? preset.lightColor),
-        lightIntensity: props.lightIntensity ?? preset.lightIntensity,
-        stars: props.stars ?? preset.stars,
-        overcast: weatherPreset.overcast,
-        rain: weatherPreset.rain,
-        snow: weatherPreset.snow,
-        cloudCover: weatherPreset.cloudCover,
-        deck: weatherPreset.deck,
-        storm: weatherPreset.storm,
-        wisps: weatherPreset.wisps,
-      };
-      const speed = props.speed ?? 1;
-      const cloudCount = Math.min(6, Math.max(1, props.count ?? 6));
-
+      const target = palette();
+      const dt = Math.min(Math.max((now - prevNow) / 1000, 0), 0.1);
+      prevNow = now;
       if (!current || reduceMotion) {
         current = target;
       } else {
-        // Ease toward the target palette so day/night reads as a slow dawn.
-        const dt = Math.min(Math.max((now - prevNow) / 1000, 0), 0.1);
         const k = 1 - Math.exp(-dt * 0.85);
         current = {
           cloud: lerpRgb(current.cloud, target.cloud, k),
@@ -607,12 +656,11 @@ export const CloudShader = (props: CloudShaderProps) => {
           wisps: lerp(current.wisps, target.wisps, k),
         };
       }
-      prevNow = now;
+      if (!reduceMotion) animTime += dt * speed();
 
-      const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * speed;
-
-      gl.uniform1f(loc.time, elapsed);
-      gl.uniform1f(loc.count, cloudCount);
+      const count = Math.min(lowPower ? 4 : 6, requestedCount());
+      gl.uniform1f(loc.time, reduceMotion ? 0 : animTime);
+      gl.uniform1f(loc.count, count);
       gl.uniform3f(loc.cloud, current.cloud[0], current.cloud[1], current.cloud[2]);
       gl.uniform3f(loc.skyTop, current.skyTop[0], current.skyTop[1], current.skyTop[2]);
       gl.uniform3f(loc.skyBottom, current.skyBottom[0], current.skyBottom[1], current.skyBottom[2]);
@@ -627,20 +675,102 @@ export const CloudShader = (props: CloudShaderProps) => {
       gl.uniform1f(loc.storm, current.storm);
       gl.uniform1f(loc.wisps, current.wisps);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    // 24/30 fps is plenty for these very slow cloud drifts and cuts GPU work.
+    const FRAME_MS = 1000 / (lowPower ? 24 : 30);
+    // While scrolling keep the sky alive, just at a lighter frame rate.
+    const SCROLL_MS = 1000 / (lowPower ? 12 : 20);
+    let slowFrames = 0;
+
+    const schedule = () => {
+      if (frame || !running || !visible || document.hidden) return;
+      if (reduceMotion && !dirty) return;
+      frame = requestAnimationFrame(tick);
+    };
+
+    const tick = (now: number) => {
+      frame = 0;
+      if (!running || !visible || document.hidden) return;
+      if (!reduceMotion) {
+        const scrolling = now - lastScroll < 140;
+        const interval = scrolling ? SCROLL_MS : FRAME_MS;
+        if (!dirty && lastDraw > 0 && now - lastDraw < interval - 1.5) {
+          schedule();
+          return;
+        }
+        if (lastDraw > 0 && !scrolling) {
+          const delta = now - lastDraw;
+          if (delta > FRAME_MS * 1.45) slowFrames += 1;
+          else slowFrames = Math.max(0, slowFrames - 0.25);
+          if (slowFrames > 10 && adaptive > 0.5) {
+            adaptive = Math.max(0.5, adaptive * 0.8);
+            slowFrames = 0;
+            resize();
+          }
+        } else if (scrolling) {
+          slowFrames = 0;
+        }
+      } else if (!dirty) {
+        return;
+      }
+      dirty = false;
+      lastDraw = now;
+      draw(now);
+      if (reduceMotion) return;
+      schedule();
+    };
+
+    function wake() {
+      dirty = true;
+      schedule();
+    }
+    wakeLoop = wake;
+
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    const onVisibility = () => {
+      if (!document.hidden) wake();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const intersection =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver((entries) => {
+            visible = entries.some((entry) => entry.isIntersecting);
+            if (visible) wake();
+          });
+    intersection?.observe(canvas);
+
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      running = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+
+    resize();
+    wake();
 
     return () => {
       running = false;
+      wakeLoop = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      intersection?.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vert);
       gl.deleteShader(frag);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   });
 

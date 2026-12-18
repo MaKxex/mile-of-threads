@@ -489,7 +489,7 @@ export default function FlexCarousel(props: FlexCarouselProps) {
       width: 2,
       height: 2,
       depth: false,
-      minFilter: gl.LINEAR_MIPMAP_LINEAR,
+      minFilter: gl.LINEAR,
       magFilter: gl.LINEAR
     });
 
@@ -805,7 +805,11 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     const applyResize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+      const compact =
+        (window.matchMedia?.('(pointer: coarse)').matches ?? false) ||
+        (window.matchMedia?.('(max-width: 700px)').matches ?? false);
+      const dprCap = compact ? 1.75 : 2;
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
       target.setSize(Math.max(2, Math.round(width * renderer.dpr)), Math.max(2, Math.round(height * renderer.dpr)));
       lensUniforms.tScene.value = target.texture;
@@ -1040,6 +1044,10 @@ export default function FlexCarousel(props: FlexCarouselProps) {
           }
         }
         draws.sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
+        // A flat lens (phone layout: no bend/dispersion) is an identity copy.
+        // Render cards straight to the canvas and skip the offscreen target,
+        // lens shader and mipmap work entirely.
+        const needsLens = Math.abs(s.bend) > 1e-4 || Math.abs(s.dispersion) > 1e-4 || effects.sceneAlpha < 0.999;
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i];
@@ -1051,7 +1059,7 @@ export default function FlexCarousel(props: FlexCarouselProps) {
           cardProgram.uniforms.uReady.value = slot.ready;
           cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
           cardProgram.uniforms.uPlaceholder.value = slot.color;
-          renderer.render({ scene: cardMesh, target, clear: first });
+          renderer.render({ scene: cardMesh, target: needsLens ? target : null, clear: first });
           first = false;
           instances.push({
             index: draw.i,
@@ -1061,32 +1069,36 @@ export default function FlexCarousel(props: FlexCarouselProps) {
             y1: draw.y + draw.ch / 2
           });
         }
-        if (first) {
-          renderer.bindFramebuffer(target);
-          gl.viewport(0, 0, target.width, target.height);
+        if (needsLens) {
+          if (first) {
+            renderer.bindFramebuffer(target);
+            gl.viewport(0, 0, target.width, target.height);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+          }
+
+          lensUniforms.uResolution.value = [width, height];
+          lensUniforms.uDpr.value = dpr;
+          lensUniforms.uCenter.value = [lensX, lens.y];
+          lensUniforms.uHalf.value = [Math.max(halfW, 1), Math.max(halfH, 1)];
+          lensUniforms.uAngle.value = (s.tilt * Math.PI) / 180;
+          lensUniforms.uExponent.value = 2 + Math.pow(1 - clamp01(s.roundness), 1.5) * 10;
+          const spanW = Math.max(halfW, 1);
+          const spanH = Math.max(halfH, 1);
+          const inner = Math.max(4, s.reach * (spanW + spanH) * 0.5);
+          lensUniforms.uInner.value = inner;
+          lensUniforms.uOuter.value = inner * 1.6;
+          lensUniforms.uFlow.value = s.bend * (spanW + spanH) * 0.45;
+          lensUniforms.uCurl.value = s.curl === 'rise' ? 1 : s.curl === 'fall' ? -1 : 0;
+          lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
+          lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
+          lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
+          renderer.render({ scene: lensMesh });
+        } else if (first) {
+          renderer.bindFramebuffer();
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
         }
-        renderer.bindFramebuffer();
-        target.texture.bind();
-        gl.generateMipmap(gl.TEXTURE_2D);
-
-        lensUniforms.uResolution.value = [width, height];
-        lensUniforms.uDpr.value = dpr;
-        lensUniforms.uCenter.value = [lensX, lens.y];
-        lensUniforms.uHalf.value = [Math.max(halfW, 1), Math.max(halfH, 1)];
-        lensUniforms.uAngle.value = (s.tilt * Math.PI) / 180;
-        lensUniforms.uExponent.value = 2 + Math.pow(1 - clamp01(s.roundness), 1.5) * 10;
-        const spanW = Math.max(halfW, 1);
-        const spanH = Math.max(halfH, 1);
-        const inner = Math.max(4, s.reach * (spanW + spanH) * 0.5);
-        lensUniforms.uInner.value = inner;
-        lensUniforms.uOuter.value = inner * 1.6;
-        lensUniforms.uFlow.value = s.bend * (spanW + spanH) * 0.45;
-        lensUniforms.uCurl.value = s.curl === 'rise' ? 1 : s.curl === 'fall' ? -1 : 0;
-        lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
-        lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
-        lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
-        renderer.render({ scene: lensMesh });
       }
 
       let nextHover = '';
@@ -1124,6 +1136,7 @@ export default function FlexCarousel(props: FlexCarouselProps) {
       pointer.down = true;
       pointer.id = e.pointerId;
       pointer.touch = e.pointerType === 'touch';
+      pointer.over = !pointer.touch;
       pointer.startX = x;
       pointer.startY = y;
       pointer.x = x;
@@ -1141,10 +1154,13 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      // Touch only matters while a drag is active; ignore hover moves so
+      // scrolling over the hero never triggers WebGL frames.
+      if (e.pointerType === 'touch' && !pointer.down) return;
       const [x, y] = localPoint(e);
       pointer.x = x;
       pointer.y = y;
-      pointer.over = true;
+      pointer.over = e.pointerType !== 'touch';
       if (pointer.down && e.pointerId === pointer.id) {
         const dx = x - pointer.startX;
         const dy = y - pointer.startY;
@@ -1152,6 +1168,7 @@ export default function FlexCarousel(props: FlexCarouselProps) {
         if (!pointer.dragging) {
           if (pointer.touch && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) {
             pointer.down = false;
+            pointer.over = false;
             return;
           }
           if (Math.abs(dx) > slop) {
@@ -1230,6 +1247,7 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     const onPointerCancel = () => {
       pointer.down = false;
       pointer.dragging = false;
+      pointer.over = false;
       container.removeAttribute('data-dragging');
       const s = live;
       if (!s) return;

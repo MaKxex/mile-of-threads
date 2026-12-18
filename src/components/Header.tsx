@@ -195,7 +195,7 @@ export default function Header() {
         id="mobile-menu"
         data-open={open() ? '' : undefined}
         aria-label={t('nav.jump')}
-        class="invisible absolute inset-x-gutter top-full mt-2 hidden -translate-y-2 flex-col gap-1 rounded-quote bg-pill/90 p-2 opacity-0 shadow-lg backdrop-blur-xl transition-[opacity,translate,visibility] duration-250 ease-snappy phone:flex data-open:visible data-open:translate-y-0 data-open:opacity-100"
+        class="invisible absolute inset-x-gutter top-full mt-2 hidden -translate-y-2 flex-col gap-1 rounded-quote bg-pill/95 p-2 opacity-0 shadow-lg transition-[opacity,translate,visibility] duration-250 ease-snappy phone:flex data-open:visible data-open:translate-y-0 data-open:opacity-100"
       >
         <For each={navItems()}>
           {(item) => (

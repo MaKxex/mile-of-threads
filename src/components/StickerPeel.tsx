@@ -994,10 +994,14 @@ export default function StickerPeel(props: StickerPeelProps) {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
       const point = toParent(event);
+      const inside = point.x >= 0 && point.y >= 0 && point.x <= bounds.width && point.y <= bounds.height;
+      // Don't wake the WebGL loop for every pointer move elsewhere on the page.
+      if (!inside && !state.pointer.inside) return;
       state.pointer.x = point.x;
       state.pointer.y = point.y;
-      state.pointer.inside = point.x >= 0 && point.y >= 0 && point.x <= bounds.width && point.y <= bounds.height;
+      state.pointer.inside = inside;
       wake();
     };
 

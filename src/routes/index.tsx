@@ -47,9 +47,9 @@ export default function Home() {
       <Title>{t('meta.title')}</Title>
 
       <div class="relative">
-        {/* Sky with drifting clouds behind the whole page, hero through footer. */}
-        <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-          <CloudShader variant={theme()} weather={weather()} />
+        {/* Viewport-sized fixed sky with drifting clouds behind the whole page. */}
+        <div class="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+          <CloudShader class="min-h-0" variant={theme()} weather={weather()} />
         </div>
 
         <Hero />

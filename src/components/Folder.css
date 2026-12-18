@@ -33,7 +33,20 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
+}
+
+/* Only promote layers while a folder is actually moving; keeping every layer
+   of all 12 folders on its own GPU layer costs a lot of memory on phones. */
+.folder-root[data-open] .folder-layer,
+.folder-root[data-dragging] .folder-layer,
+.folder-root[data-focused] .folder-layer {
   will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .folder-root:hover .folder-layer {
+    will-change: transform;
+  }
 }
 
 .folder-ground {
@@ -62,8 +75,7 @@
   height: calc(var(--folder-h) * 0.14);
   margin-top: calc(var(--folder-h) * -0.07);
   border-radius: 50%;
-  background: var(--folder-ground);
-  filter: blur(calc(var(--folder-h) * 0.05));
+  background: radial-gradient(closest-side, var(--folder-ground) 0%, transparent 78%);
 }
 
 .folder-back {
@@ -258,8 +270,21 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(var(--folder-frost)) saturate(1.8);
-  backdrop-filter: blur(var(--folder-frost)) saturate(1.8);
+}
+
+/* CSS fallback (phones / no WebGL): static frosted glass instead of a live
+   backdrop-filter. Blurring behind an animated sky on every scroll frame is
+   far more expensive than it looks, especially with six folders on screen. */
+.folder-root[data-variant='glass']:not([data-gl]) .folder-face-outer,
+.folder-root[data-variant='glass']:not([data-gl]) .folder-face-inner {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.14) 46%,
+      rgba(255, 255, 255, 0.24) 100%
+    ),
+    rgba(var(--folder-rgb), 0.64);
 }
 
 .folder-root[data-gl] .folder-face {

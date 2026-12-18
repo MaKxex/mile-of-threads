@@ -21,7 +21,7 @@ export default function OrderProcess() {
           </ol>
           <img
             class="h-auto w-full min-w-0 rounded-card object-contain phone:order-first"
-            src="/order-process.png"
+            src="/order-process.webp"
             alt={t('orderProcess.imgAlt')}
             width="1046"
             height="960"

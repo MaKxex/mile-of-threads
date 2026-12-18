@@ -6,7 +6,7 @@ import { SectionTitle } from './SectionTitle';
 // Logos live in public/partners; width/height keep the layout stable while they load.
 const PARTNERS = [
   { name: 'Yot', logo: '/partners/YotLogo.svg', width: 474, height: 259 },
-  { name: '3D Friends', logo: '/partners/3dFriends.png', width: 952, height: 306 },
+  { name: '3D Friends', logo: '/partners/3dFriends.webp', width: 952, height: 306 },
   { name: 'Latvian Ballroom Scene', logo: '/partners/LatvianBallroomScene1.svg', width: 700, height: 300 },
   
 ];

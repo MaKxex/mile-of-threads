@@ -17,6 +17,7 @@ export default function Logo() {
         rotate={-5}
         intro={false}
         href='/#'
+        dpr={phone() ? 1.5 : 2}
         imageSrc="/newFreeMOTlogo.svg" width={phone() ? 158 : 220} />
     </div>
   );

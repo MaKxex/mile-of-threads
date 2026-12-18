@@ -967,7 +967,7 @@ const renderItem = (item: FolderEntry): JSX.Element => {
     if (entry.image) {
       return (
         <div class="folder-photo">
-          <img src={entry.image} alt={entry.alt ?? entry.title ?? ''} draggable="false" />
+          <img src={entry.image} alt={entry.alt ?? entry.title ?? ''} draggable="false" loading="lazy" decoding="async" />
         </div>
       );
     }
@@ -1751,10 +1751,7 @@ export default function Folder(props: FolderProps) {
         if (!node) return;
         node.style.transform = toCss(matrix);
         node.style.zIndex = String(layer);
-        // Bare photos carry a drop-shadow filter: pin the raster while they move so a
-        // changing scale doesn't re-filter them every frame; only the zoomed photo re-rasterizes sharp.
-        if (s.g.bare) node.style.willChange = item.layer === 'focus' ? 'auto' : 'transform';
-        else node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
+        if (!s.g.bare) node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
         node.style.opacity = item.alpha.value < 0.995 ? Math.max(0, item.alpha.value).toFixed(3) : '';
       });
 
