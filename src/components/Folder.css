@@ -1,7 +1,7 @@
 .folder-root {
   --folder-ground: rgba(0, 0, 0, 0.42);
   --folder-ground-soft: rgba(0, 0, 0, 0.26);
-  --folder-focus: #ffffff;
+  --folder-focus: #eaeaeb;
   position: relative;
   display: inline-block;
   width: var(--folder-w);

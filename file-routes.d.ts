@@ -41,6 +41,12 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/cloud-shader-demo";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/cloud-shader-demo"), Extract<"default", keyof typeof import("./src/routes/cloud-shader-demo")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
@@ -106,6 +112,14 @@ declare module "virtual:file-routes" {
       id: "/requisites";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/requisites"), Extract<"default", keyof typeof import("./src/routes/requisites")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/cloud-shader-demo";
+      id: "/cloud-shader-demo";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/cloud-shader-demo"), Extract<"default", keyof typeof import("./src/routes/cloud-shader-demo")>>>;
       $$route?: undefined;
       children?: undefined;
     }

@@ -16,7 +16,7 @@ const CONTACTS = [
 export default function QuoteBand() {
   return (
     <section
-      class="flex min-h-[770px] w-full flex-col items-center justify-center bg-band-quote px-5 py-24"
+      class="flex min-h-[770px] w-full flex-col items-center justify-center px-5 py-24"
       id="testimonials"
       aria-labelledby="commission-title"
     >
@@ -48,7 +48,7 @@ export default function QuoteBand() {
                     href={c.href}
                     target={c.external ? '_blank' : undefined}
                     rel={c.external ? 'noopener noreferrer' : undefined}
-                    class="group flex items-center gap-3 rounded-full bg-white/70 px-4 py-3 text-ink transition-colors hover:bg-white"
+                    class="group flex items-center gap-3 rounded-full bg-pill/70 px-4 py-3 text-ink transition-colors hover:bg-pill/80"
                   >
                     <c.icon class="size-6 shrink-0" />
                     <span class="min-w-0">

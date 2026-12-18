@@ -1,5 +1,6 @@
 import { Title } from '@solidjs/meta';
-import { createEffect, For } from 'solid-js';
+import { createEffect } from 'solid-js';
+import { CloudShader } from '../components/ui/cloud-shader';
 import OrderProcess from '../components/OrderProcess';
 import Memories from '../components/Memories';
 import Footer from '../components/Footer';
@@ -10,13 +11,10 @@ import QuoteBand from '../components/QuoteBand';
 import Services from '../components/Services';
 import Stats from '../components/Stats';
 import { t } from '../i18n';
+import { auto, startAutoSync } from '../state/auto';
 import { blur, noiseLevel, preset } from '../state/studio';
-
-const PAGE_BLOBS = [
-  'top-[12%] left-[-14%] size-[52vw] max-h-[720px] max-w-[720px] animate-page-drift-1 phone:animate-none bg-[radial-gradient(circle_at_50%_50%,var(--bloom-1)_0%,transparent_70%)]',
-  'top-[42%] right-[-12%] size-[48vw] max-h-[680px] max-w-[680px] animate-page-drift-2 phone:animate-none bg-[radial-gradient(circle_at_50%_50%,var(--bloom-2)_0%,transparent_70%)]',
-  'bottom-[-10%] left-[22%] size-[50vw] max-h-[700px] max-w-[700px] animate-page-drift-3 phone:animate-none bg-[radial-gradient(circle_at_50%_50%,var(--bloom-3)_0%,transparent_72%)]',
-];
+import { theme } from '../state/theme';
+import { weather } from '../state/weather';
 
 function useStudioTheme() {
   const root = () => document.documentElement.style;
@@ -38,31 +36,37 @@ function useStudioTheme() {
 export default function Home() {
   useStudioTheme();
 
+  // Auto mode: follow Riga's current sun phase and live weather.
+  createEffect(auto, (on) => {
+    if (!on) return undefined;
+    return startAutoSync();
+  });
+
   return (
     <>
       <Title>{t('meta.title')}</Title>
 
-      <div
-        class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-24 blur-[110px] saturate-115 transition-opacity duration-600 phone:filter-none"
-        aria-hidden="true"
-      >
-        <For each={PAGE_BLOBS}>{(blob) => <div class={['absolute rounded-full will-change-transform', blob]} />}</For>
-      </div>
+      <div class="relative">
+        {/* Sky with drifting clouds behind the whole page, hero through footer. */}
+        <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <CloudShader variant={theme()} weather={weather()} />
+        </div>
 
-      <Hero />
-      <main class="relative z-1 overflow-x-clip">
-        <div class="main-container">
-          <Services />
-          <Stats />
-          <OrderProcess />
-          <Memories />
-          <Partners />
-        </div>
-        <QuoteBand />
-        <div class="main-container">
-          <Footer />
-        </div>
-      </main>
+        <Hero />
+        <main class="relative z-1 overflow-x-clip">
+          <div class="main-container">
+            <Services />
+            <Stats />
+            <OrderProcess />
+            <Memories />
+            <Partners />
+          </div>
+          <QuoteBand />
+          <div class="main-container">
+            <Footer />
+          </div>
+        </main>
+      </div>
     </>
   );
 }

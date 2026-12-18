@@ -39,7 +39,7 @@ export default function Merch() {
                 />
               </div>
               <div class="flex flex-[1_1_42%] flex-col items-start gap-[18px]">
-                <span class="inline-flex h-8 items-center rounded-capsule bg-white/85 px-4 text-caption font-bold text-ink">
+                <span class="inline-flex h-8 items-center rounded-capsule bg-pill/85 px-4 text-caption font-bold text-ink">
                   {t(`merch.${item.key}.tag`)}
                 </span>
                 <h3 class="text-feature text-ink narrow:text-[30px]/9">{t(`merch.${item.key}.title`)}</h3>

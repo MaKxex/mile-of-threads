@@ -35,7 +35,7 @@ function Choice(props: ParentProps<{ on: boolean; radio?: boolean; onClick: () =
       aria-pressed={props.radio ? undefined : props.on ? 'true' : 'false'}
       class={[
         'h-11 rounded-pill px-6 text-base font-bold transition-[background-color,color,scale] duration-[150ms,150ms,120ms] ease-snappy active:scale-98',
-        props.on ? 'bg-ink text-white' : 'bg-pill text-ink hover:bg-white',
+        props.on ? 'bg-ink text-pill' : 'bg-pill text-ink hover:bg-pill/80',
       ]}
       onClick={() => props.onClick()}
     >
@@ -227,14 +227,14 @@ export default function RequestForm() {
                 <div class="flex items-center gap-3">
                   <button
                     type="button"
-                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-white active:scale-95"
+                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-pill/80 active:scale-95"
                     aria-label={t('quote.q3.dec')}
                     onClick={() => setQty(form.qty - 1)}
                   >
                     −
                   </button>
                   <input
-                    class="h-11 w-28 rounded-pill bg-white text-center text-xl font-bold text-ink"
+                    class="h-11 w-28 rounded-pill bg-pill text-center text-xl font-bold text-ink"
                     type="number"
                     inputmode="numeric"
                     min="1"
@@ -254,7 +254,7 @@ export default function RequestForm() {
                   />
                   <button
                     type="button"
-                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-white active:scale-95"
+                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-pill/80 active:scale-95"
                     aria-label={t('quote.q3.inc')}
                     onClick={() => setQty(form.qty + 1)}
                   >
@@ -305,7 +305,7 @@ export default function RequestForm() {
                 </div>
 
                 <Show when={form.upload}>
-                  <label class="mt-5 flex cursor-pointer flex-col items-center gap-1.5 rounded-preview border-2 border-dashed border-ink/20 bg-white/60 px-6 py-7 text-center transition-colors duration-150 hover:border-ink/40 hover:bg-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+                  <label class="mt-5 flex cursor-pointer flex-col items-center gap-1.5 rounded-preview border-2 border-dashed border-ink/20 bg-pill/60 px-6 py-7 text-center transition-colors duration-150 hover:border-ink/40 hover:bg-pill/80 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
                     <Upload class="size-6 text-ink" />
                     <span class="text-base font-bold text-ink">{t('quote.q5.drop')}</span>
                     <span class="text-caption text-ink-muted">{t('quote.q5.dropHint')}</span>
@@ -325,7 +325,7 @@ export default function RequestForm() {
                   <ul class="mt-3 flex flex-wrap gap-2">
                     <For each={files()}>
                       {(f, i) => (
-                        <li class="flex h-9 max-w-full items-center gap-2 rounded-pill bg-white pr-1.5 pl-4 text-sm text-ink">
+                        <li class="flex h-9 max-w-full items-center gap-2 rounded-pill bg-pill pr-1.5 pl-4 text-sm text-ink">
                           <span class="truncate">{f.name}</span>
                           <button
                             type="button"
@@ -349,7 +349,7 @@ export default function RequestForm() {
                     id="reqNotes"
                     name="notes"
                     rows="4"
-                    class="mt-2 w-full resize-y rounded-preview bg-white px-5 py-3 text-base text-ink placeholder:text-ink-placeholder"
+                    class="mt-2 w-full resize-y rounded-preview bg-pill px-5 py-3 text-base text-ink placeholder:text-ink-placeholder"
                     placeholder={t('quote.q5.notesPlaceholder')}
                     value={form.notes}
                     onInput={(e) => {
@@ -380,7 +380,7 @@ export default function RequestForm() {
                     chipColor="var(--color-pill)"
                     activeColor="var(--color-ink)"
                     textColor="var(--color-ink)"
-                    activeTextColor="#ffffff"
+                    activeTextColor="#eaeaeb"
                   />
                 </div>
                 <label class="mt-4 block text-base font-bold text-ink" for="reqContact">
@@ -389,7 +389,7 @@ export default function RequestForm() {
                 <input
                   id="reqContact"
                   name="contact"
-                  class="mt-2 h-12 w-full max-w-100 rounded-pill bg-white px-5 text-base text-ink placeholder:text-ink-placeholder"
+                  class="mt-2 h-12 w-full max-w-100 rounded-pill bg-pill px-5 text-base text-ink placeholder:text-ink-placeholder"
                   type={FIELD_TYPE[form.channel]}
                   inputmode={form.channel === 'phone' ? 'tel' : form.channel === 'email' ? 'email' : 'text'}
                   autocomplete={FIELD_AUTOCOMPLETE[form.channel]}
@@ -439,11 +439,11 @@ export default function RequestForm() {
 
           <div class="mt-4 flex flex-wrap items-center gap-3">
             <Show when={step() > 0}>
-              <Pill onClick={back} icon={<ArrowLeft />}>
+              <Pill onClick={back} ink icon={<ArrowLeft />}>
                 {t('quote.back')}
               </Pill>
             </Show>
-            <Pill type="submit" solid icon={step() === LAST ? <Upload /> : <ArrowRight />} lift={step() === LAST}>
+            <Pill type="submit" ink solid icon={step() === LAST ? <Upload /> : <ArrowRight />} lift={step() === LAST}>
               {step() === LAST ? t('quote.submit') : t('quote.next')}
             </Pill>
           </div>

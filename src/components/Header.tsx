@@ -1,6 +1,10 @@
-import { createSignal, For, onSettled } from 'solid-js';
+import { createSignal, For, Match, onSettled, Show, Switch } from 'solid-js';
 import { LOCALES, LOCALE_LABELS, locale, setLocale, t } from '../i18n';
+import { auto, toggleAuto } from '../state/auto';
+import { theme, toggleTheme } from '../state/theme';
+import { cycleWeather, weather } from '../state/weather';
 import GlideSelect from './GlideSelect';
+import { Auto, Cloud, CloudRain, CloudSun, Moon, Snowflake, Sun, Sunrise, Sunset } from './icons';
 import JellyRadio from './JellyRadio';
 import Logo from './Logo';
 
@@ -95,7 +99,7 @@ export default function Header() {
             chipColor="var(--color-pill)"
             activeColor="var(--color-ink)"
             textColor="var(--color-ink)"
-            activeTextColor="#ffffff"
+            activeTextColor="#eaeaeb"
             onChange={jump}
           />
         </div>
@@ -118,6 +122,62 @@ export default function Header() {
         </div>
         <button
           type="button"
+          class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale,color] duration-150 ease-snappy hover:opacity-70 active:scale-90 aria-pressed:text-[#ffd166]"
+          aria-label={t('nav.auto')}
+          title={t('nav.auto')}
+          aria-pressed={auto() ? 'true' : 'false'}
+          onClick={toggleAuto}
+        >
+          <Auto class="size-5" />
+        </button>
+        <Show when={!auto()}>
+          <button
+            type="button"
+            class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
+            aria-label={t('nav.theme')}
+            title={t('nav.theme')}
+            onClick={toggleTheme}
+          >
+            <Switch>
+              <Match when={theme() === 'night'}>
+                <Moon class="size-5" />
+              </Match>
+              <Match when={theme() === 'dawn'}>
+                <Sunrise class="size-5" />
+              </Match>
+              <Match when={theme() === 'day'}>
+                <Sun class="size-5" />
+              </Match>
+              <Match when={theme() === 'sunset'}>
+                <Sunset class="size-5" />
+              </Match>
+            </Switch>
+          </button>
+          <button
+            type="button"
+            class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
+            aria-label={t('nav.weather')}
+            title={t('nav.weather')}
+            onClick={cycleWeather}
+          >
+            <Switch>
+              <Match when={weather() === 'clear'}>
+                <CloudSun class="size-5" />
+              </Match>
+              <Match when={weather() === 'overcast'}>
+                <Cloud class="size-5" />
+              </Match>
+              <Match when={weather() === 'rain'}>
+                <CloudRain class="size-5" />
+              </Match>
+              <Match when={weather() === 'snow'}>
+                <Snowflake class="size-5" />
+              </Match>
+            </Switch>
+          </button>
+        </Show>
+        <button
+          type="button"
           class="hidden size-11 items-center justify-center rounded-full bg-pill text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy active:scale-95 phone:flex"
           aria-label={t('nav.menu')}
           aria-expanded={open() ? 'true' : 'false'}
@@ -135,7 +195,7 @@ export default function Header() {
         id="mobile-menu"
         data-open={open() ? '' : undefined}
         aria-label={t('nav.jump')}
-        class="invisible absolute inset-x-gutter top-full mt-2 hidden -translate-y-2 flex-col gap-1 rounded-quote bg-white/90 p-2 opacity-0 shadow-lg backdrop-blur-xl transition-[opacity,translate,visibility] duration-250 ease-snappy phone:flex data-open:visible data-open:translate-y-0 data-open:opacity-100"
+        class="invisible absolute inset-x-gutter top-full mt-2 hidden -translate-y-2 flex-col gap-1 rounded-quote bg-pill/90 p-2 opacity-0 shadow-lg backdrop-blur-xl transition-[opacity,translate,visibility] duration-250 ease-snappy phone:flex data-open:visible data-open:translate-y-0 data-open:opacity-100"
       >
         <For each={navItems()}>
           {(item) => (
@@ -143,7 +203,7 @@ export default function Header() {
               <button
                 type="button"
                 aria-current={active() === item.value ? 'true' : undefined}
-                class="h-12 w-full rounded-pill px-5 text-left text-base font-bold text-ink transition-colors duration-150 aria-current:bg-ink aria-current:text-white"
+                class="h-12 w-full rounded-pill px-5 text-left text-base font-bold text-ink transition-colors duration-150 aria-current:bg-ink aria-current:text-pill"
                 onClick={() => jump(item.value)}
               >
                 {item.label}
@@ -157,7 +217,7 @@ export default function Header() {
               <button
                 type="button"
                 aria-pressed={locale() === code ? 'true' : 'false'}
-                class="h-10 flex-1 rounded-pill bg-pill text-sm font-bold text-ink transition-colors duration-150 aria-pressed:bg-ink aria-pressed:text-white"
+                class="h-10 flex-1 rounded-pill bg-pill text-sm font-bold text-ink transition-colors duration-150 aria-pressed:bg-ink aria-pressed:text-pill"
                 onClick={() => setLocale(code)}
               >
                 {LOCALE_LABELS[code]}

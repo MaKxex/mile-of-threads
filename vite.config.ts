@@ -14,6 +14,10 @@ export default defineConfig({
     tailwindcss(),
     fileRoutes({ types: true }),
   ],
+  resolve: {
+    // components.json / tsconfig.json declare the shadcn `@/*` -> `./src/*` alias.
+    tsconfigPaths: true,
+  },
   server: {
     port: 3000,
   },

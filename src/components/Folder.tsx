@@ -1146,7 +1146,7 @@ export default function Folder(props: FolderProps) {
 
   const colors = createMemo(() => {
     const rgb = parseColor(props.color ?? '#3d8bff');
-    const paper = parseColor(props.paperColor ?? '#ffffff');
+    const paper = parseColor(props.paperColor ?? '#eaeaeb');
     const backTone = mixRgb(rgb, [0, 0, 0], 0.16);
     return {
       rgb,
@@ -1185,7 +1185,7 @@ export default function Folder(props: FolderProps) {
       insideTop,
       insideBottom,
       insideTone: [mixRgb(rgb, [0, 0, 0], 0.08).map(v => v / 255), backTone.map(v => v / 255)],
-      content: `${props.mode ?? 'flap'}|${scale()}|${props.paperColor ?? '#ffffff'}|${props.color ?? '#3d8bff'}|${geometry.tabX}|${geometry.tabW}`,
+      content: `${props.mode ?? 'flap'}|${scale()}|${props.paperColor ?? '#eaeaeb'}|${props.color ?? '#3d8bff'}|${geometry.tabX}|${geometry.tabW}`,
       depth: Math.round(Math.max(geometry.w, geometry.h) * 5),
       view: view(),
       g: geometry

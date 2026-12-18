@@ -55,7 +55,7 @@ interface ListItem {
 }
 
 const DEFAULT_ITEMS: JellyRadioItem[] = ['Off', 'Low', 'Medium', 'High', 'Max'];
-const SIZES: Record<string, [number, number, number]> = { sm: [28, 12, 12], md: [36, 13, 16], lg: [44, 14, 20] };
+const SIZES: Record<string, [number, number, number]> = { sm: [31, 13, 13], md: [40, 14, 18], lg: [48, 15, 22] };
 
 const spring = (k: number, m: number, bounce: number) => ({
   type: 'spring' as const,
@@ -302,8 +302,8 @@ export default function JellyRadio(props: JellyRadioProps) {
       '--jr-active': props.activeColor ?? '#f5f5f5',
       '--jr-text': props.textColor ?? '#f5f5f5',
       '--jr-active-text': props.activeTextColor ?? '#18181b',
-      '--jr-gap': `${props.gap ?? 8}px`,
-      '--jr-radius': `${props.radius ?? 18}px`,
+      '--jr-gap': `${props.gap ?? 9}px`,
+      '--jr-radius': `${props.radius ?? 20}px`,
       '--jr-h': `${h}px`,
       '--jr-font': `${font}px`,
       '--jr-px': `${px}px`

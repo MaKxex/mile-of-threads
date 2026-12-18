@@ -55,35 +55,35 @@
 
   --spacing-gutter: 5%;
 
-  --radius-pill: 40px;
-  --radius-card: 40px;
-  --radius-preview: 32px;
-  --radius-chip: 30px;
-  --radius-quote: 25px;
-  --radius-capsule: 20px;
-  --radius-tab: 50px;
+  --radius-pill: 44px;
+  --radius-card: 44px;
+  --radius-preview: 35.2px;
+  --radius-chip: 33px;
+  --radius-quote: 27.5px;
+  --radius-capsule: 22px;
+  --radius-tab: 55px;
 
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --text-hero: 82px;
-  --text-hero--line-height: 92px;
-  --text-hero--letter-spacing: -3px;
+  --text-hero: 90.2px;
+  --text-hero--line-height: 101.2px;
+  --text-hero--letter-spacing: -3.3px;
   --text-hero--font-weight: 700;
-  --text-title: 50px;
-  --text-title--line-height: 58px;
-  --text-title--letter-spacing: -1.5px;
+  --text-title: 55px;
+  --text-title--line-height: 63.8px;
+  --text-title--letter-spacing: -1.65px;
   --text-title--font-weight: 700;
-  --text-display: 54px;
-  --text-display--line-height: 58px;
-  --text-display--letter-spacing: -2px;
+  --text-display: 59.4px;
+  --text-display--line-height: 63.8px;
+  --text-display--letter-spacing: -2.2px;
   --text-display--font-weight: 700;
-  --text-feature: 38px;
-  --text-feature--line-height: 44px;
-  --text-feature--letter-spacing: -1.2px;
+  --text-feature: 41.8px;
+  --text-feature--line-height: 48.4px;
+  --text-feature--letter-spacing: -1.32px;
   --text-feature--font-weight: 700;
-  --text-caption: 13px;
-  --text-caption--line-height: 18px;
+  --text-caption: 14.3px;
+  --text-caption--line-height: 19.8px;
 
   --animate-hero-drift-1: bloom-drift-1 16s ease-in-out infinite alternate;
   --animate-hero-drift-2: bloom-drift-2 20s ease-in-out infinite alternate;
@@ -115,6 +115,11 @@
 }
 
 @layer base {
+  /* +10% UI scale without zoom: rem-based Tailwind utilities follow this. */
+  html {
+    font-size: 17.6px;
+  }
+
   :root {
     --hero-base: #ffe2ec;
     --bloom-1: #ff4d2e;

@@ -77,6 +77,74 @@ export const Pause = (p: IconProps) => (
   </Svg>
 );
 
+export const Sun = (p: IconProps) => (
+  <Svg class={p.class}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+);
+
+export const Moon = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+  </Svg>
+);
+
+export const Sunrise = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M12 2v6" />
+    <path d="m8 6 4-4 4 4" />
+    <path d="m4.93 10.93 1.41 1.41M19.07 10.93l-1.41 1.41M2 18h2M20 18h2M2 22h20" />
+    <path d="M16 18a4 4 0 0 0-8 0" />
+  </Svg>
+);
+
+export const Sunset = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M12 8V2" />
+    <path d="m8 6 4 4 4-4" />
+    <path d="m4.93 10.93 1.41 1.41M19.07 10.93l-1.41 1.41M2 18h2M20 18h2M2 22h20" />
+    <path d="M16 18a4 4 0 0 0-8 0" />
+  </Svg>
+);
+
+export const Auto = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+    <path d="M16 16h5v5" />
+  </Svg>
+);
+
+export const CloudSun = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41" />
+    <path d="M15.95 12.65a4 4 0 0 0-5.93-4.13" />
+    <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" />
+  </Svg>
+);
+
+export const Cloud = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+  </Svg>
+);
+
+export const CloudRain = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+    <path d="M16 14v6M8 14v6M12 16v6" />
+  </Svg>
+);
+
+export const Snowflake = (p: IconProps) => (
+  <Svg class={p.class}>
+    <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7" />
+    <path d="m9 4 3 3 3-3M9 20l3-3 3 3" />
+  </Svg>
+);
+
 export const Play = (p: IconProps) => (
   <Svg class={p.class}>
     <polygon points="8 6 19 12 8 18 8 6" fill="currentColor" stroke="none" />

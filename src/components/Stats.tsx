@@ -16,7 +16,7 @@ export default function Stats() {
         <For each={STATS}>
           {(s) => (
             <div
-              class={`${REVEAL_UP} flex flex-col items-start gap-2.5 rounded-preview bg-white/78 px-8 py-10 backdrop-blur-md phone:bg-white/90 phone:backdrop-blur-none phone:px-6 phone:py-7 inset-shadow-sm shadow-md`}
+              class={`${REVEAL_UP} flex flex-col items-start gap-2.5 rounded-preview bg-pill/78 px-8 py-10 backdrop-blur-md phone:bg-pill/90 phone:backdrop-blur-none phone:px-6 phone:py-7 inset-shadow-sm shadow-md`}
               ref={reveal}
             >
               <div class="text-display text-ink phone:text-[42px]/[46px]">
