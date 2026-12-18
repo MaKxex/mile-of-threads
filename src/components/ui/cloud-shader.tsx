@@ -307,8 +307,10 @@ void main() {
   color += u_light * exp(-sunDist * sunDist * 5.0) * u_lightIntensity
     * (1.0 - u_overcast * 0.92) * (1.0 - u_storm * 0.35);
 
-  // night stars, sparse and twinkling, fading toward the horizon
-  if (u_stars > 0.01 && u_overcast < 0.99) {
+  // night stars, sparse and twinkling, fading toward the horizon.
+  // They sit behind the cloud layers, so overcast/rain hide them only where
+  // the clouds are dense and let them peek through gaps.
+  if (u_stars > 0.01) {
     vec2 sp = p * 36.0;
     vec2 cell = floor(sp);
     float h = hash(cell);
@@ -319,7 +321,7 @@ void main() {
       + (1.0 - smoothstep(0.0, 0.14, sd)) * 0.25)
       * step(0.92, h) * twinkle;
     color += vec3(0.85, 0.92, 1.0) * star * u_stars
-      * (1.0 - u_overcast * 0.95) * smoothstep(0.0, 0.1, v_uv.y);
+      * smoothstep(0.0, 0.1, v_uv.y);
   }
 
   // thin cirrus streaks, stretched horizontally, high in the sky

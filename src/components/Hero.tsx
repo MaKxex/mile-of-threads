@@ -65,7 +65,7 @@ export default function Hero() {
     >
       <Header />
 
-      <div class="absolute -inset-y-[12%] -left-[20%] z-1 w-[140%] phone:inset-y-auto phone:top-[22%] phone:bottom-[13%] phone:left-0 phone:w-full">
+      <div class="absolute inset-y-0 left-0 z-1 w-[140%] phone:inset-y-auto phone:top-[22%] phone:bottom-[13%] phone:left-0 phone:w-full">
         <FlexCarousel
           items={carouselItems()}
           preset="liquid"
