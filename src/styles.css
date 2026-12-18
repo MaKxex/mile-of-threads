@@ -148,6 +148,19 @@
   width: min(1000px, calc(100% - 2 * var(--spacing-gutter)));
 }
 
+/* Full maximum mobile viewport, not the dynamic one: when the browser's
+   bottom URL bar collapses on scroll, `inset-0` can lag behind and expose a
+   strip of page background below the sky. `100lvh` already covers that area. */
+.sky-backdrop {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
 /* Fade the other service piles while one is open, focused or dragged,
    so the active stack clearly reads above its neighbours. */
 #services:has(

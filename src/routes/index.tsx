@@ -48,7 +48,7 @@ export default function Home() {
 
       <div class="relative">
         {/* Viewport-sized fixed sky with drifting clouds behind the whole page. */}
-        <div class="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+        <div class="sky-backdrop" aria-hidden="true">
           <CloudShader class="min-h-0" variant={theme()} weather={weather()} />
         </div>
 

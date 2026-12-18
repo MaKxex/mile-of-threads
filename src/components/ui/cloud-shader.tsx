@@ -619,7 +619,13 @@ export const CloudShader = (props: CloudShaderProps) => {
       }
       gl.viewport(0, 0, w, h);
       gl.uniform2f(loc.res, w, h);
-      dirty = true;
+      // Resizing clears the drawing buffer; repaint immediately so mobile
+      // browser-bar / orientation changes never flash an empty sky.
+      if (running) {
+        dirty = false;
+        lastDraw = performance.now();
+        draw(lastDraw);
+      }
       wake();
     };
 
