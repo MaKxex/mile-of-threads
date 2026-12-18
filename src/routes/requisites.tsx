@@ -15,12 +15,12 @@ export default function Requisites() {
   return (
     <LegalPage title={t('footer.requisites')}>
       <Loading>
-        <dl class="grid grid-cols-[max-content_1fr] gap-x-8 gap-y-3">
+        <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-8 gap-y-3 phone:grid-cols-1 phone:gap-x-0 phone:gap-y-1">
           <For each={FIELDS}>
             {(key) => (
               <>
-                <dt class="text-ink-subtle">{t(`details.${key}` as TKey)}</dt>
-                <dd class="text-ink">{details()[key] ?? '—'}</dd>
+                <dt class="text-ink-subtle phone:mt-2 phone:first:mt-0">{t(`details.${key}` as TKey)}</dt>
+                <dd class="min-w-0 break-words text-ink phone:mb-1">{details()[key] ?? '—'}</dd>
               </>
             )}
           </For>

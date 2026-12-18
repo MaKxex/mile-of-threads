@@ -21,6 +21,7 @@ export const lv: RawDict = {
       zimjuDraugi: { title: 'Zīmju Draugi', alt: 'Melna auduma soma ar baltu izšūtu Zīmju Draugi rokas logotipu' },
       totoro: { title: 'Totoro', alt: 'Sinepju dzeltena auduma soma ar krāsainu izšūtu Totoro un ziediem' },
       holokraken: { title: 'Holokraken', alt: 'Melns T-krekls ar mazu oranžu izšūtu Holokraken uzrakstu uz krūtīm' },
+      totoroHat: { title: 'Totoro Hat', alt: 'Olīvzaļa pūkaina cepure ar krāsainu izšuvumu: Totoro varoņi, sodrējputniņi, lapas un zīles' },
     },
     cta: 'Sākt ražošanas tirāžu',
   },

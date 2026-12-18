@@ -136,16 +136,25 @@
   }
 }
 
-/* Centered column holding the page's main content. On desktop it is the width
-   of two stat cards plus the 1.25rem (gap-5) between them: half of the row
-   inside the side gutters, minus half a gap. Sections inside carry no gutter. */
+/* Centered column holding the page's main content. It fills the row between
+   the side gutters and grows fluidly up to a 1000px container. */
 @utility main-container {
   margin-inline: auto;
-  width: calc((100% - 2 * var(--spacing-gutter) - 1.25rem) / 2);
+  width: min(1000px, calc(100% - 2 * var(--spacing-gutter)));
+}
 
-  @variant tablet {
-    width: calc(100% - 2 * var(--spacing-gutter));
-  }
+/* Fade the other service piles while one is open, focused or dragged,
+   so the active stack clearly reads above its neighbours. */
+#services:has(
+    .folder-root[data-open],
+    .folder-root[data-focused],
+    .folder-root[data-dragging]
+  )
+  ul
+  > li:not(
+    :has(.folder-root[data-open], .folder-root[data-focused], .folder-root[data-dragging])
+  ) {
+  opacity: 0.35;
 }
 
 /* ==========================================================================

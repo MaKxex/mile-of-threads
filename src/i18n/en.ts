@@ -22,6 +22,7 @@ export const en = {
       zimjuDraugi: { title: 'Zīmju Draugi', alt: 'Black tote bag with a white embroidered Zīmju Draugi hand logo' },
       totoro: { title: 'Totoro', alt: 'Mustard yellow tote bag with a colorful embroidered Totoro and flowers' },
       holokraken: { title: 'Holokraken', alt: 'Black t-shirt with small orange embroidered Holokraken lettering on the chest' },
+      totoroHat: { title: 'Totoro Hat', alt: 'Olive green fluffy bucket hat with colorful embroidery of Totoro characters, soot sprites, leaves and acorns' },
     },
     cta: 'Start a production run',
   },

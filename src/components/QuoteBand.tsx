@@ -23,7 +23,7 @@ export default function QuoteBand() {
       <SectionTitle class="mb-10 text-center phone:mb-8" id="commission-title">
         <Rich text={t('quote.title')} />
       </SectionTitle>
-      <div class="flex w-full max-w-300 items-start gap-8 tablet:flex-col tablet:items-center">
+      <div class="flex w-full max-w-300 items-start gap-8 narrow:flex-col narrow:items-center">
         <div
           class={`${REVEAL_UP} w-full max-w-200 rounded-quote bg-quote p-9 phone:p-6`}
           id="commission"
@@ -32,7 +32,7 @@ export default function QuoteBand() {
           <RequestForm />
         </div>
         <aside
-          class={`${REVEAL_UP} w-80 shrink-0 rounded-quote bg-quote p-9 tablet:w-full tablet:max-w-200 tablet:p-6`}
+          class={`${REVEAL_UP} w-80 shrink-0 rounded-quote bg-quote p-9 narrow:w-full narrow:max-w-200 narrow:p-6`}
           aria-labelledby="contact-alt-title"
           ref={reveal}
         >

@@ -21,6 +21,7 @@ export const ru: RawDict = {
       zimjuDraugi: { title: 'Zīmju Draugi', alt: 'Чёрная сумка-шоппер с белой вышитой эмблемой-рукой Zīmju Draugi' },
       totoro: { title: 'Totoro', alt: 'Горчично-жёлтая сумка-шоппер с цветной вышивкой Тоторо и цветов' },
       holokraken: { title: 'Holokraken', alt: 'Чёрная футболка с небольшой оранжевой вышитой надписью Holokraken на груди' },
+      totoroHat: { title: 'Totoro Hat', alt: 'Оливково-зелёная пушистая панама с цветной вышивкой персонажей Тоторо, чернушек, листьев и жёлудей' },
     },
     cta: 'Запустить тираж',
   },

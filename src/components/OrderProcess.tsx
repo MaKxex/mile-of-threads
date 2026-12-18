@@ -15,12 +15,12 @@ export default function OrderProcess() {
       </section>
 
       <section id="order-process" aria-label={t('orderProcess.region')}>
-        <div class="relative left-1/2 mx-auto grid w-[min(1200px,90vw)] -translate-x-1/2 grid-cols-[minmax(0,1fr)_minmax(0,1.36fr)] items-center gap-16 tablet:gap-10 phone:gap-8">
+        <div class="relative left-1/2 mx-auto grid w-[min(1000px,90vw)] -translate-x-1/2 grid-cols-[minmax(0,1fr)_minmax(0,1.36fr)] items-center gap-16 tablet:gap-10 phone:grid-cols-1 phone:gap-8">
           <ol class="flex flex-col gap-10 phone:gap-8">
             <For each={STEPS}>{(step, i) => <StepCard step={step} index={i()} />}</For>
           </ol>
           <img
-            class="h-auto w-full min-w-0 rounded-card object-contain"
+            class="h-auto w-full min-w-0 rounded-card object-contain phone:order-first"
             src="/order-process.png"
             alt={t('orderProcess.imgAlt')}
             width="1046"

@@ -128,13 +128,14 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   { key: 'accessories', images: servicePhotos(5) },
 ];
 
-export type HeroWorkKey = 'zimjuDraugi' | 'holokraken' | 'totoro';
+export type HeroWorkKey = 'zimjuDraugi' | 'holokraken' | 'totoro' | 'totoroHat';
 
 // Real client work shown in the hero carousel; text lives in i18n under `hero.works.<key>`.
 export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
   { key: 'zimjuDraugi', src: '/Gemini_Generated_Image_n1j7kdn1j7kdn1j7.png' },
   { key: 'holokraken', src: '/Gemini_Generated_Image_e70bxpe70bxpe70b.png' },
   { key: 'totoro', src: '/pomelli_photoshoot_image_4_5_1208 (1).png' },
+  { key: 'totoroHat', src: '/Gemini_Generated_Image_mtx2cjmtx2cjmtx2.png' },
 ];
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [

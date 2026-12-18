@@ -21,11 +21,11 @@ export default function Partners() {
       <SectionTitle class="mt-3.5">
         <Rich text={t('partners.title')} />
       </SectionTitle>
-      <div class="mt-16 grid grid-cols-[1fr_auto_1fr] items-center gap-x-20 tablet:gap-x-10 *:first:justify-self-end *:last:justify-self-start narrow:flex narrow:flex-wrap narrow:justify-center narrow:gap-y-10 phone:mt-10 phone:gap-x-10 phone:gap-y-8">
+      <div class="mt-16 flex flex-wrap items-center justify-center gap-x-[clamp(32px,6vw,96px)] gap-y-8 narrow:mt-10 narrow:gap-y-8">
         <For each={PARTNERS}>
           {(p) => (
             <img
-              class="h-28 w-auto max-w-full phone:h-20"
+              class="h-[clamp(64px,7.5vw,84px)] w-auto max-w-full object-contain"
               src={p.logo}
               alt={p.name}
               width={p.width}

@@ -437,7 +437,7 @@ export default function RequestForm() {
             {error() ? t(`quote.err.${error() as ErrKey}`) : ''}
           </div>
 
-          <div class="mt-4 flex items-center gap-3">
+          <div class="mt-4 flex flex-wrap items-center gap-3">
             <Show when={step() > 0}>
               <Pill onClick={back} icon={<ArrowLeft />}>
                 {t('quote.back')}

@@ -1730,6 +1730,7 @@ export default function Folder(props: FolderProps) {
         .sort((a, b) => a[0].outOrder - b[0].outOrder)
         .map(([, index]) => index);
       const matrices: { index: number; matrix: Matrix; layer: number; alpha: number; inside: boolean }[] = [];
+      root.toggleAttribute('data-focused', state.focus >= 0);
       state.items.forEach((item, index) => {
         const node = itemEls[index];
         const z = 3 * scale + item.z.value + item.hover.value * 26 * scale;
