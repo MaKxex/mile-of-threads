@@ -32,6 +32,7 @@ export const en = {
     prev: 'Previous piece',
     next: 'Next piece',
     requestPack: 'Request sample pack',
+    imgAlt: 'Two white hoodies with black embroidered Mile of Threads lettering on the back and a small mot logo on the chest',
   },
   steps: {
     request: { title: 'Request', desc: 'Tell us what you need: garments, quantity, placement, and deadline.' },

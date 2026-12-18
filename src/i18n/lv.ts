@@ -31,6 +31,7 @@ export const lv: RawDict = {
     prev: 'Iepriekšējais darbs',
     next: 'Nākamais darbs',
     requestPack: 'Pieprasīt paraugu komplektu',
+    imgAlt: 'Divas baltas hūdijas ar melnu izšūtu Mile of Threads uzrakstu uz muguras un mazu mot logotipu uz krūtīm',
   },
   steps: {
     request: { title: 'Pieteikums', desc: 'Pastāstiet, ko vajag: apģērbus, tirāžu, izšuvuma vietu un termiņu.' },
