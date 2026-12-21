@@ -545,6 +545,8 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     let deformVel = 0;
     let layout: Metrics | null = null;
     let resnap = false;
+    let narrow = false;
+    let halfVar = '';
     let hover = '';
     let lift = 1;
     let energy = 0;
@@ -653,8 +655,14 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     };
 
     const metrics = (s: Settings): Metrics => {
-      const cardH = Math.max(24, s.cardHeight * height);
+      let cardH = Math.max(24, s.cardHeight * height);
       const fixed = FIT_ASPECT[s.fit];
+      if (narrow && slots.length) {
+        // On phones scale the whole row down so the widest card still fits
+        // inside the viewport with side margins.
+        const widest = slots.reduce((max, slot) => Math.max(max, fixed || slot.aspect), 0);
+        if (widest > 0) cardH = Math.min(cardH, (width * 0.88) / widest);
+      }
       const widths = slots.map(slot => (fixed || slot.aspect) * cardH);
       const centers: number[] = [];
       let cursor = 0;
@@ -805,9 +813,10 @@ export default function FlexCarousel(props: FlexCarouselProps) {
     const applyResize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
+      const narrowScreen = window.matchMedia?.('(max-width: 700px)').matches ?? false;
+      narrow = narrowScreen;
       const compact =
-        (window.matchMedia?.('(pointer: coarse)').matches ?? false) ||
-        (window.matchMedia?.('(max-width: 700px)').matches ?? false);
+        (window.matchMedia?.('(pointer: coarse)').matches ?? false) || narrowScreen;
       const dprCap = compact ? 1.75 : 2;
       renderer.dpr = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
@@ -838,6 +847,11 @@ export default function FlexCarousel(props: FlexCarouselProps) {
 
       const m = metrics(s);
       const n = slots.length;
+      const half = `${((m.cardH / height) * 50).toFixed(2)}%`;
+      if (half !== halfVar) {
+        halfVar = half;
+        container.style.setProperty('--flex-carousel-half', half);
+      }
       let animating = false;
 
       if (resnap) {

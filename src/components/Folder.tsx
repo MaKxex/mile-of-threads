@@ -174,6 +174,9 @@ interface ItemState {
   localX: number;
   localY: number;
   fresh: boolean;
+  liftTarget: number;
+  liftShown: number;
+  alphaShown: string;
 }
 
 interface DragState {
@@ -1262,7 +1265,10 @@ export default function Folder(props: FolderProps) {
           outOrder: 0,
           localX: 0,
           localY: 0,
-          fresh: true
+          fresh: true,
+          liftTarget: 0,
+          liftShown: NaN,
+          alphaShown: ''
         });
       }
       if (state.items.length > n) {
@@ -1487,7 +1493,7 @@ export default function Folder(props: FolderProps) {
       }
 
       if (intro.phase === 'wait') {
-        write();
+        write(false);
         state.last = 0;
         return;
       }
@@ -1604,6 +1610,7 @@ export default function Folder(props: FolderProps) {
             }
           }
         }
+        item.liftTarget = lift;
         busy = integrate(item.x, target.x, omega, damping, dt) || busy;
         busy = integrate(item.y, target.y, omega, damping, dt) || busy;
         if (!geometry.book && item.layer === 'inside') {
@@ -1626,7 +1633,7 @@ export default function Folder(props: FolderProps) {
         busy = integrate(item.my, magnet ? item.localY * 7 * geometry.scale : 0, soft, 0.85, dt) || busy;
       });
 
-      write();
+      write(busy || Boolean(drag));
       if (busy || drag) state.raf = requestAnimationFrame(frame);
       else state.last = 0;
     };
@@ -1659,7 +1666,12 @@ export default function Folder(props: FolderProps) {
       renderer.prune(keys);
     };
 
-    const write = () => {
+    let moving = false;
+    const write = (active: boolean) => {
+      if (active !== moving) {
+        moving = active;
+        root.toggleAttribute('data-moving', active);
+      }
       const s = current;
       const { w, h, tabH, frontTop, frontH, docW, docH, scale, book: isBook } = s.g;
       const pivotX = w / 2;
@@ -1751,8 +1763,21 @@ export default function Folder(props: FolderProps) {
         if (!node) return;
         node.style.transform = toCss(matrix);
         node.style.zIndex = String(layer);
-        if (!s.g.bare) node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
-        node.style.opacity = item.alpha.value < 0.995 ? Math.max(0, item.alpha.value).toFixed(3) : '';
+        if (!s.g.bare) {
+          // Drive the shadow from the target lift instead of the spring: a
+          // changing box-shadow re-rasterizes the whole item (including the
+          // zooming photo) on every frame. The spring still moves the layer.
+          const lift = item.layer === 'focus' ? 2.4 : Math.round(clamp(item.liftTarget, 0, 2.4) * 4) / 4;
+          if (item.liftShown !== lift) {
+            item.liftShown = lift;
+            node.style.setProperty('--folder-lift', lift.toFixed(3));
+          }
+        }
+        const alpha = item.alpha.value < 0.995 ? Math.max(0, item.alpha.value).toFixed(3) : '';
+        if (item.alphaShown !== alpha) {
+          item.alphaShown = alpha;
+          node.style.opacity = alpha;
+        }
       });
 
       const canvas = glassEl?.isConnected ? glassEl : null;

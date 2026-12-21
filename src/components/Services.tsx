@@ -7,8 +7,11 @@ import { Rich } from './Rich';
 import { SectionTitle } from './SectionTitle';
 
 const BASE_WIDTH = 224;
+// Mirrors the 3-column grid breakpoint: desktop services sit a touch larger.
+const DESKTOP_QUERY = '(min-width: 900px)';
+const DESKTOP_SCALE = 1.1;
 
-function ServiceCard(props: { service: (typeof SERVICES)[number] }) {
+function ServiceCard(props: { service: (typeof SERVICES)[number]; desktop: boolean }) {
   let itemEl: HTMLLIElement | undefined;
   const [width, setWidth] = createSignal(BASE_WIDTH);
 
@@ -22,7 +25,7 @@ function ServiceCard(props: { service: (typeof SERVICES)[number] }) {
     return () => observer.disconnect();
   });
 
-  const size = () => Math.min(1, width() / BASE_WIDTH);
+  const size = () => Math.min(props.desktop ? DESKTOP_SCALE : 1, width() / BASE_WIDTH);
 
   return (
     <li
@@ -48,6 +51,16 @@ function ServiceCard(props: { service: (typeof SERVICES)[number] }) {
 }
 
 export default function Services() {
+  const [desktop, setDesktop] = createSignal(false);
+
+  onSettled(() => {
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const sync = () => setDesktop(query.matches);
+    query.addEventListener('change', sync);
+    sync();
+    return () => query.removeEventListener('change', sync);
+  });
+
   return (
     <section class="pt-20 pb-10 phone:pt-25 phone:pb-5" id="services" aria-label={t('services.region')}>
       <SectionTitle class="text-center">
@@ -55,7 +68,7 @@ export default function Services() {
       </SectionTitle>
 
       <ul class="mt-16 grid grid-cols-3 justify-items-center gap-x-10 gap-y-20 max-[899px]:grid-cols-2 phone:mt-24 phone:grid-cols-1 phone:gap-y-24">
-        <For each={SERVICES}>{(service) => <ServiceCard service={service} />}</For>
+        <For each={SERVICES}>{(service) => <ServiceCard service={service} desktop={desktop()} />}</For>
       </ul>
     </section>
   );

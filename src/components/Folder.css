@@ -35,18 +35,13 @@
   transform-origin: 0 0;
 }
 
-/* Only promote layers while a folder is actually moving; keeping every layer
-   of all 12 folders on its own GPU layer costs a lot of memory on phones. */
-.folder-root[data-open] .folder-layer,
-.folder-root[data-dragging] .folder-layer,
-.folder-root[data-focused] .folder-layer {
+/* Promote layers only while the engine is actually animating them (the engine
+   toggles data-moving). Keeping every layer of all 12 folders on its own GPU
+   layer costs a lot of memory; leaving a zoomed photo promoted keeps it as a
+   stretched low-res bitmap. When motion settles, will-change is dropped so the
+   browser re-rasterizes once at the final size. */
+.folder-root[data-moving] .folder-layer {
   will-change: transform;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .folder-root:hover .folder-layer {
-    will-change: transform;
-  }
 }
 
 .folder-ground {
@@ -384,11 +379,6 @@
 
 .folder-root[data-bare] :is(.folder-back, .folder-front, .folder-ground, .folder-cast, .folder-shade, .folder-glass) {
   display: none;
-}
-
-/* Let the browser re-rasterize at the zoomed size instead of stretching a small bitmap. */
-.folder-root[data-bare] .folder-layer {
-  will-change: auto;
 }
 
 .folder-root[data-bare] .folder-item {

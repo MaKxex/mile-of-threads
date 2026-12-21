@@ -16,7 +16,7 @@ export default function OrderProcess() {
 
       <section id="order-process" aria-label={t('orderProcess.region')}>
         <div class="relative left-1/2 mx-auto grid w-[min(1000px,90vw)] -translate-x-1/2 grid-cols-[minmax(0,1fr)_minmax(0,1.36fr)] items-center gap-16 tablet:gap-10 phone:grid-cols-1 phone:gap-8">
-          <ol class="flex flex-col gap-10 phone:gap-8">
+          <ol class="flex flex-col gap-5 phone:gap-4">
             <For each={STEPS}>{(step, i) => <StepCard step={step} index={i()} />}</For>
           </ol>
           <img
