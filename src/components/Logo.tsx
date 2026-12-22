@@ -8,7 +8,7 @@ export default function Logo() {
   return (
     <div
       class="relative block h-20 w-50 shrink-0 phone:h-14 phone:w-36"
-      aria-label="Mile of Threads"
+      aria-label="mile of Threads"
     >
       <StickerPeel
         draggable={false}

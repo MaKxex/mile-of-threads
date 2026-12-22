@@ -3,17 +3,49 @@ import { t } from '../i18n';
 import { ArrowLeft, ArrowRight, Upload } from './icons';
 import JellyRadio from './JellyRadio';
 import { Pill } from './Pill';
+import PlacementPicker from './PlacementPicker';
 import { Turnstile } from './Turnstile';
 
-const ITEMS = ['tshirt', 'polo', 'hoodie', 'sweatshirt', 'longsleeve', 'other'] as const;
-const SPOTS = ['frontS', 'frontM', 'frontL', 'backS', 'backM', 'backL', 'other'] as const;
+const ITEMS = ['tshirt', 'hoodie', 'sweatshirt', 'longsleeve', 'patches', 'shopper', 'other'] as const;
+const ITEM_IMAGES: Record<Item, string> = {
+  tshirt: '/blank/blank-tee.png',
+  hoodie: '/blank/blank-hoodie.png',
+  sweatshirt: '/blank/blank-sweatshirt.png',
+  longsleeve: '/blank/blank-longsleave.png',
+  patches: '/blank/patches.png',
+  shopper: '/blank/blank-shoper.png',
+  other: '/hero-work-4.webp',
+};
+const PATCH_SIZES = ['s', 'm', 'l'] as const;
 const CHANNELS = ['telegram', 'email', 'phone'] as const;
-const STEP_IDS = [1, 2, 3, 4, 5, 6] as const;
+const STEP_IDS = [1, 2, 3, 4, 5] as const;
 const LAST = STEP_IDS.length - 1;
 const MAX_QTY = 100000;
 
+type Item = (typeof ITEMS)[number];
+type PatchSize = (typeof PATCH_SIZES)[number];
 type Channel = (typeof CHANNELS)[number];
-type ErrKey = 'pick' | 'file' | 'notes' | 'captcha' | Channel;
+type ErrKey = 'pick' | 'placement' | 'file' | 'notes' | 'captcha' | Channel;
+
+const EMPTY_ITEMS = (): Record<Item, number> => ({
+  tshirt: 0,
+  hoodie: 0,
+  sweatshirt: 0,
+  longsleeve: 0,
+  patches: 0,
+  shopper: 0,
+  other: 0,
+});
+
+const EMPTY_PLACEMENTS = (): Record<Item, string[]> => ({
+  tshirt: [],
+  hoodie: [],
+  sweatshirt: [],
+  longsleeve: [],
+  patches: [],
+  shopper: [],
+  other: [],
+});
 
 const FIELD_TYPE: Record<Channel, 'text' | 'email' | 'tel'> = { telegram: 'text', email: 'email', phone: 'tel' };
 const FIELD_AUTOCOMPLETE: Record<Channel, string> = { telegram: 'off', email: 'email', phone: 'tel' };
@@ -44,7 +76,7 @@ function Choice(props: ParentProps<{ on: boolean; radio?: boolean; onClick: () =
   );
 }
 
-function StepHead(props: { n: (typeof STEP_IDS)[number] }) {
+function StepHead(props: { n: number }) {
   return (
     <>
       <h3 class="text-xl/7 font-bold text-ink">{t(`quote.q${props.n}.title`)}</h3>
@@ -61,9 +93,9 @@ export default function RequestForm() {
   const [captchaToken, setCaptchaToken] = createSignal('');
   const [form, setForm] = createStore({
     owner: '' as '' | 'ours' | 'own',
-    items: [] as string[],
-    qty: 1,
-    spots: [] as string[],
+    items: EMPTY_ITEMS(),
+    placements: EMPTY_PLACEMENTS(),
+    patchSize: '' as '' | PatchSize,
     upload: false,
     describe: false,
     notes: '',
@@ -74,30 +106,49 @@ export default function RequestForm() {
 
   const touch = () => setError('');
 
-  const toggle = (key: 'items' | 'spots', value: string) => {
+  const toggleSpot = (item: Item, value: string) => {
     setForm((s) => {
-      const i = s[key].indexOf(value);
-      if (i < 0) s[key].push(value);
-      else s[key].splice(i, 1);
+      const list = s.placements[item];
+      const i = list.indexOf(value);
+      if (i < 0) list.push(value);
+      else list.splice(i, 1);
     });
     touch();
   };
 
-  const setQty = (n: number) => {
+  const setPatchSize = (size: PatchSize) => {
     setForm((s) => {
-      s.qty = Math.min(MAX_QTY, Math.max(1, Math.round(n) || 1));
+      s.patchSize = size;
     });
+    touch();
   };
+
+  const stepItem = (item: Item, delta: number) => {
+    setForm((s) => {
+      s.items[item] = Math.min(MAX_QTY, Math.max(0, s.items[item] + delta));
+    });
+    touch();
+  };
+
+  const selectedItems = () => ITEMS.filter((it) => form.items[it] > 0);
 
   const check = (n: number): ErrKey | '' => {
     switch (n) {
       case 0:
         return form.owner ? '' : 'pick';
       case 1:
-        return form.items.length ? '' : 'pick';
+        return selectedItems().length ? '' : 'pick';
+      case 2: {
+        for (const it of selectedItems()) {
+          if (it === 'patches') {
+            if (!form.patchSize) return 'placement';
+          } else if (!form.placements[it].length) {
+            return 'placement';
+          }
+        }
+        return '';
+      }
       case 3:
-        return form.spots.length ? '' : 'pick';
-      case 4:
         if (!form.upload && !form.describe) return 'pick';
         if (form.upload && !files().length) return 'file';
         if (form.describe && !form.notes.trim()) return 'notes';
@@ -133,9 +184,9 @@ export default function RequestForm() {
   const reset = () => {
     setForm((s) => {
       s.owner = '';
-      s.items = [];
-      s.qty = 1;
-      s.spots = [];
+      s.items = EMPTY_ITEMS();
+      s.placements = EMPTY_PLACEMENTS();
+      s.patchSize = '';
       s.upload = false;
       s.describe = false;
       s.notes = '';
@@ -149,7 +200,7 @@ export default function RequestForm() {
     setDone(false);
   };
 
-  const channelItems = () => CHANNELS.map((c) => ({ value: c, label: t(`quote.q6.${c}`) }));
+  const channelItems = () => CHANNELS.map((c) => ({ value: c, label: t(`quote.q5.${c}`) }));
 
   return (
     <>
@@ -211,75 +262,117 @@ export default function RequestForm() {
 
               <Match when={step() === 1}>
                 <StepHead n={2} />
-                <div class="flex flex-wrap gap-2.5" role="group" aria-label={t('quote.q2.title')}>
+                <div class="grid grid-cols-3 gap-3 phone:grid-cols-2" role="group" aria-label={t('quote.q2.title')}>
                   <For each={ITEMS}>
-                    {(it) => (
-                      <Choice on={form.items.includes(it)} onClick={() => toggle('items', it)}>
-                        {t(`quote.q2.${it}`)}
-                      </Choice>
-                    )}
+                    {(it) => {
+                      const name = () => t(`quote.q2.${it}`);
+                      return (
+                        <div
+                          class={[
+                            'flex flex-col overflow-hidden rounded-preview border-2 bg-pill/60 transition-[border-color,background-color] duration-200',
+                            form.items[it] > 0 ? 'border-ink bg-pill' : 'border-transparent',
+                          ]}
+                          role="group"
+                          aria-label={name()}
+                        >
+                          <img
+                            class="aspect-square w-full object-contain"
+                            src={ITEM_IMAGES[it]}
+                            alt={name()}
+                            loading="lazy"
+                            draggable="false"
+                          />
+                          <div class="flex flex-1 flex-col gap-2 p-2.5">
+                            <span class="text-sm leading-tight font-bold text-ink">{name()}</span>
+                            <div class="mt-auto flex items-center justify-between gap-1.5">
+                              <button
+                                type="button"
+                                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-pill text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-card active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-pill"
+                                aria-label={t('quote.q2.dec', { item: name() })}
+                                disabled={form.items[it] === 0}
+                                onClick={() => stepItem(it, -1)}
+                              >
+                                <ArrowLeft class="size-3.5" />
+                              </button>
+                              <span class="flex items-baseline gap-1 text-base leading-none font-bold text-ink tabular-nums">
+                                {form.items[it]}
+                                <span class="text-caption font-normal text-ink-muted">{t('quote.q2.unit')}</span>
+                              </span>
+                              <button
+                                type="button"
+                                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-pill transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-ink/90 active:scale-95"
+                                aria-label={t('quote.q2.inc', { item: name() })}
+                                onClick={() => stepItem(it, 1)}
+                              >
+                                <ArrowRight class="size-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }}
                   </For>
                 </div>
               </Match>
 
               <Match when={step() === 2}>
                 <StepHead n={3} />
-                <div class="flex items-center gap-3">
-                  <button
-                    type="button"
-                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-pill/80 active:scale-95"
-                    aria-label={t('quote.q3.dec')}
-                    onClick={() => setQty(form.qty - 1)}
-                  >
-                    −
-                  </button>
-                  <input
-                    class="h-11 w-28 rounded-pill bg-pill text-center text-xl font-bold text-ink"
-                    type="number"
-                    inputmode="numeric"
-                    min="1"
-                    max={MAX_QTY}
-                    name="quantity"
-                    aria-label={t('quote.q3.label')}
-                    value={form.qty}
-                    onInput={(e) => {
-                      const n = e.currentTarget.valueAsNumber;
-                      if (Number.isFinite(n)) setForm((s) => {
-                        s.qty = Math.min(MAX_QTY, Math.max(1, Math.round(n)));
-                      });
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.value = String(form.qty);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    class="flex size-11 items-center justify-center rounded-full bg-pill text-2xl leading-none font-bold text-ink transition-[background-color,scale] duration-[150ms,120ms] ease-snappy hover:bg-pill/80 active:scale-95"
-                    aria-label={t('quote.q3.inc')}
-                    onClick={() => setQty(form.qty + 1)}
-                  >
-                    +
-                  </button>
-                  <span class="text-base text-ink-muted">{t('quote.q3.unit')}</span>
+                <div class="flex flex-col gap-5">
+                  <For each={selectedItems()}>
+                    {(it) => (
+                      <Show
+                        when={it === 'patches'}
+                        fallback={
+                          <div>
+                            <div class="mb-3 flex items-baseline justify-between gap-3">
+                              <h4 class="text-base font-bold text-ink">{t(`quote.q2.${it}`)}</h4>
+                              <span class="text-caption text-ink-muted">
+                                {form.items[it]} {t('quote.q2.unit')}
+                              </span>
+                            </div>
+                            <PlacementPicker
+                              label={t(`quote.q2.${it}`)}
+                              selected={form.placements[it]}
+                              onToggle={(s) => toggleSpot(it, s)}
+                            />
+                            <div class="mt-3 flex flex-wrap gap-2.5">
+                              <Choice
+                                on={form.placements[it].includes('other')}
+                                onClick={() => toggleSpot(it, 'other')}
+                              >
+                                {t('quote.q3.other')}
+                              </Choice>
+                            </div>
+                          </div>
+                        }
+                      >
+                        <div>
+                          <div class="mb-2 flex items-baseline justify-between gap-3">
+                            <h4 class="text-base font-bold text-ink">{t('quote.q3.patchSize')}</h4>
+                            <span class="text-caption text-ink-muted">
+                              {form.items[it]} {t('quote.q2.unit')}
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-ink-muted">{t('quote.q3.patchSizeHint')}</p>
+                          <div class="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t('quote.q3.patchSize')}>
+                            <For each={PATCH_SIZES}>
+                              {(size) => (
+                                <Choice radio on={form.patchSize === size} onClick={() => setPatchSize(size)}>
+                                  {t(`quote.q3.size.${size}`)}
+                                </Choice>
+                              )}
+                            </For>
+                          </div>
+                        </div>
+                      </Show>
+                    )}
+                  </For>
                 </div>
               </Match>
 
               <Match when={step() === 3}>
                 <StepHead n={4} />
                 <div class="flex flex-wrap gap-2.5" role="group" aria-label={t('quote.q4.title')}>
-                  <For each={SPOTS}>
-                    {(s) => (
-                      <Choice on={form.spots.includes(s)} onClick={() => toggle('spots', s)}>
-                        {t(`quote.q4.${s}`)}
-                      </Choice>
-                    )}
-                  </For>
-                </div>
-              </Match>
-
-              <Match when={step() === 4}>
-                <StepHead n={5} />
-                <div class="flex flex-wrap gap-2.5" role="group" aria-label={t('quote.q5.title')}>
                   <Choice
                     on={form.upload}
                     onClick={() => {
@@ -289,7 +382,7 @@ export default function RequestForm() {
                       touch();
                     }}
                   >
-                    {t('quote.q5.upload')}
+                    {t('quote.q4.upload')}
                   </Choice>
                   <Choice
                     on={form.describe}
@@ -300,15 +393,15 @@ export default function RequestForm() {
                       touch();
                     }}
                   >
-                    {t('quote.q5.describe')}
+                    {t('quote.q4.describe')}
                   </Choice>
                 </div>
 
                 <Show when={form.upload}>
                   <label class="mt-5 flex cursor-pointer flex-col items-center gap-1.5 rounded-preview border-2 border-dashed border-ink/20 bg-pill/60 px-6 py-7 text-center transition-colors duration-150 hover:border-ink/40 hover:bg-pill/80 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
                     <Upload class="size-6 text-ink" />
-                    <span class="text-base font-bold text-ink">{t('quote.q5.drop')}</span>
-                    <span class="text-caption text-ink-muted">{t('quote.q5.dropHint')}</span>
+                    <span class="text-base font-bold text-ink">{t('quote.q4.drop')}</span>
+                    <span class="text-caption text-ink-muted">{t('quote.q4.dropHint')}</span>
                     <input
                       class="sr-only"
                       type="file"
@@ -330,7 +423,7 @@ export default function RequestForm() {
                           <button
                             type="button"
                             class="flex size-6 shrink-0 items-center justify-center rounded-full bg-pill text-base leading-none hover:bg-card"
-                            aria-label={t('quote.q5.remove', { name: f.name })}
+                            aria-label={t('quote.q4.remove', { name: f.name })}
                             onClick={() => setFiles((list) => list.filter((_, idx) => idx !== i()))}
                           >
                             ×
@@ -343,14 +436,14 @@ export default function RequestForm() {
 
                 <Show when={form.describe}>
                   <label class="mt-5 block text-base font-bold text-ink" for="reqNotes">
-                    {t('quote.q5.notes')}
+                    {t('quote.q4.notes')}
                   </label>
                   <textarea
                     id="reqNotes"
                     name="notes"
                     rows="4"
                     class="mt-2 w-full resize-y rounded-preview bg-pill px-5 py-3 text-base text-ink placeholder:text-ink-placeholder"
-                    placeholder={t('quote.q5.notesPlaceholder')}
+                    placeholder={t('quote.q4.notesPlaceholder')}
                     value={form.notes}
                     onInput={(e) => {
                       const v = e.currentTarget.value;
@@ -364,10 +457,10 @@ export default function RequestForm() {
               </Match>
 
               <Match when={step() === LAST}>
-                <StepHead n={6} />
+                <StepHead n={5} />
                 <div class="-mx-4">
                   <JellyRadio
-                    ariaLabel={t('quote.q6.title')}
+                    ariaLabel={t('quote.q5.title')}
                     items={channelItems()}
                     value={form.channel}
                     onChange={(v) => {
@@ -384,7 +477,7 @@ export default function RequestForm() {
                   />
                 </div>
                 <label class="mt-4 block text-base font-bold text-ink" for="reqContact">
-                  {t(`quote.q6.${form.channel}`)}
+                  {t(`quote.q5.${form.channel}`)}
                 </label>
                 <input
                   id="reqContact"
@@ -395,7 +488,7 @@ export default function RequestForm() {
                   autocomplete={FIELD_AUTOCOMPLETE[form.channel]}
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder={t(`quote.q6.ph.${form.channel}`)}
+                  placeholder={t(`quote.q5.ph.${form.channel}`)}
                   value={form.contact}
                   onInput={(e) => {
                     const v = e.currentTarget.value;
@@ -418,7 +511,7 @@ export default function RequestForm() {
                       });
                     }}
                   />
-                  {t('quote.q6.urgent')}
+                  {t('quote.q5.urgent')}
                 </label>
                 <Turnstile
                   variant="auto"

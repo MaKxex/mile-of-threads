@@ -2,7 +2,7 @@ import type { RawDict } from './en';
 
 export const lv: RawDict = {
   meta: {
-    title: 'Mile of Threads — rotaļīga mašīnizšūšanas studija',
+    title: 'mile of Threads — rotaļīga mašīnizšūšanas studija',
   },
   nav: {
     primary: 'Galvenā izvēlne',
@@ -35,7 +35,7 @@ export const lv: RawDict = {
     prev: 'Iepriekšējais darbs',
     next: 'Nākamais darbs',
     requestPack: 'Pieprasīt paraugu komplektu',
-    imgAlt: 'Divas baltas hūdijas ar melnu izšūtu Mile of Threads uzrakstu uz muguras un mazu mot logotipu uz krūtīm',
+    imgAlt: 'Divas baltas hūdijas ar melnu izšūtu mile of Threads uzrakstu uz muguras un mazu mot logotipu uz krūtīm',
   },
   steps: {
     request: { title: 'Pieteikums', desc: 'Pastāstiet, ko vajag: apģērbus, tirāžu, izšuvuma vietu un termiņu.' },
@@ -153,18 +153,24 @@ export const lv: RawDict = {
     q1: { title: 'Kam pieder apģērbs?', hint: 'Izvēlieties vienu variantu', ours: 'Nodrošiniet jūs', own: 'Būs mans apģērbs' },
     q2: {
       title: 'Apģērba veids?',
-      hint: 'Var izvēlēties vairākus',
+      hint: 'Ar bultiņām norādiet daudzumu katram izstrādājumam',
       tshirt: 'T-krekls',
-      polo: 'Polo',
       hoodie: 'Hūdijs',
       sweatshirt: 'Svīteris',
       longsleeve: 'Garpiedurkņu krekls',
+      patches: 'Ielāpi',
+      shopper: 'Šoperis',
       other: 'Cits',
+      dec: 'Samazināt: {{ item }}',
+      inc: 'Palielināt: {{ item }}',
+      unit: 'gab.',
     },
-    q3: { title: 'Cik gabalu?', hint: 'Norādiet daudzumu', label: 'Daudzums', dec: 'Mazāk', inc: 'Vairāk', unit: 'gab.' },
-    q4: {
+    q3: {
       title: 'Kur un kāda izmēra izšuvums?',
-      hint: 'Var izvēlēties vairākus',
+      hint: 'Izvēlieties izvietojumu katram izstrādājumam',
+      patchSize: 'Ielāpu izmērs',
+      patchSizeHint: 'Izvēlieties izmēru ielāpiem',
+      size: { s: 'S · 5–10 cm', m: 'M · 15–25 cm', l: 'L · 30–40 cm' },
       frontS: 'Priekšā 5–10 cm',
       frontM: 'Priekšā 15–25 cm',
       frontL: 'Priekšā 30–40 cm',
@@ -173,7 +179,7 @@ export const lv: RawDict = {
       backL: 'Mugurā 30–40 cm',
       other: 'Cits',
     },
-    q5: {
+    q4: {
       title: 'Fails vai ideja?',
       hint: 'Var izvēlēties abus',
       upload: 'Augšupielādēt',
@@ -184,7 +190,7 @@ export const lv: RawDict = {
       notes: 'Aprakstiet savu ideju',
       notesPlaceholder: 'Ko izšūt, kādās krāsās, vai ir piemēri…',
     },
-    q6: {
+    q5: {
       title: 'Kā ar jums sazināties?',
       hint: 'Izvēlieties ērtāko veidu — lauks pielāgosies',
       telegram: 'Telegram',
@@ -195,6 +201,7 @@ export const lv: RawDict = {
     },
     err: {
       pick: 'Izvēlieties variantu, lai turpinātu.',
+      placement: 'Izvēlieties izvietojumu katram izstrādājumam un izmēru ielāpiem.',
       file: 'Pievienojiet vismaz vienu failu vai izvēlieties «Nav faila, aprakstīšu».',
       notes: 'Pastāstiet par ideju vismaz dažos vārdos.',
       telegram: 'Ievadiet derīgu Telegram lietotājvārdu (vismaz 5 rakstzīmes).',

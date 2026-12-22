@@ -17,9 +17,9 @@ const click = (name: string | RegExp) => {
   flush();
 };
 
-it('walks through all six steps, validating each, then shows the thank-you', () => {
+it('walks through all five steps, validating each, then shows the thank-you', () => {
   render(() => <RequestForm />);
-  expect(screen.getByText('Step 1 of 6')).toBeInTheDocument();
+  expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
 
   // Step 1: blocked until an option is picked.
   click('Next');
@@ -27,30 +27,24 @@ it('walks through all six steps, validating each, then shows the thank-you', () 
   click('We supply them');
   click('Next');
 
-  // Step 2: multi-choice.
-  expect(screen.getByText('Step 2 of 6')).toBeInTheDocument();
-  click('Hoodie');
-  click('Polo');
-  click('Polo'); // toggled back off
-  expect(screen.getByRole('button', { name: 'Hoodie' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('button', { name: 'Polo' })).toHaveAttribute('aria-pressed', 'false');
+  // Step 2: product cards with per-item quantity steppers.
+  expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+  click('Next');
+  expect(screen.getByRole('alert')).toHaveTextContent('Please choose an option');
+  click('Increase: Hoodie');
+  click('Increase: Hoodie');
+  expect(screen.getByRole('button', { name: 'Decrease: Hoodie' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Decrease: T-shirt' })).toBeDisabled();
   click('Next');
 
-  // Step 3: quantity stepper never drops below 1.
-  const qty = screen.getByLabelText('Quantity') as HTMLInputElement;
-  expect(qty.value).toBe('1');
-  click('Fewer');
-  expect(qty.value).toBe('1');
-  click('More');
-  click('More');
-  expect(qty.value).toBe('3');
-  click('Next');
-
-  // Step 4.
+  // Step 3: SVG placement picker.
+  expect(screen.getByText('Step 3 of 5')).toBeInTheDocument();
   click('Front 5–10 cm');
+  expect(screen.getByRole('button', { name: 'Front 5–10 cm' })).toHaveAttribute('aria-pressed', 'true');
   click('Next');
 
-  // Step 5: describing requires some text.
+  // Step 4: describing requires some text.
+  expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
   click('No file, I will describe it');
   click('Next');
   expect(screen.getByRole('alert')).toHaveTextContent('few words');
@@ -58,8 +52,8 @@ it('walks through all six steps, validating each, then shows the thank-you', () 
   flush();
   click('Next');
 
-  // Step 6: the contact field adapts to the channel and is validated.
-  expect(screen.getByText('Step 6 of 6')).toBeInTheDocument();
+  // Step 5: the contact field adapts to the channel and is validated.
+  expect(screen.getByText('Step 5 of 5')).toBeInTheDocument();
   click('Send request');
   expect(screen.getByRole('alert')).toHaveTextContent('Telegram username');
 

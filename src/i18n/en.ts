@@ -3,7 +3,7 @@
 // (both rendered by <Rich> in components/Rich.tsx).
 export const en = {
   meta: {
-    title: 'Mile of Threads — Playful Machine Embroidery Studio',
+    title: 'mile of Threads — Playful Machine Embroidery Studio',
   },
   nav: {
     primary: 'Primary',
@@ -36,7 +36,7 @@ export const en = {
     prev: 'Previous piece',
     next: 'Next piece',
     requestPack: 'Request sample pack',
-    imgAlt: 'Two white hoodies with black embroidered Mile of Threads lettering on the back and a small mot logo on the chest',
+    imgAlt: 'Two white hoodies with black embroidered mile of Threads lettering on the back and a small mot logo on the chest',
   },
   steps: {
     request: { title: 'Request', desc: 'Tell us what you need: garments, quantity, placement, and deadline.' },
@@ -154,18 +154,24 @@ export const en = {
     q1: { title: 'Whose garments?', hint: 'Choose one option', ours: 'We supply them', own: 'I will bring my own' },
     q2: {
       title: 'Type of garment?',
-      hint: 'You can choose several',
+      hint: 'Use the arrows to set the quantity for each item',
       tshirt: 'T-shirt',
-      polo: 'Polo',
       hoodie: 'Hoodie',
       sweatshirt: 'Sweatshirt',
       longsleeve: 'Long sleeve',
+      patches: 'Patches',
+      shopper: 'Shopper',
       other: 'Other',
+      dec: 'Decrease: {{ item }}',
+      inc: 'Increase: {{ item }}',
+      unit: 'pcs.',
     },
-    q3: { title: 'How many pieces?', hint: 'Set the quantity', label: 'Quantity', dec: 'Fewer', inc: 'More', unit: 'pcs.' },
-    q4: {
+    q3: {
       title: 'Where and how big?',
-      hint: 'You can choose several',
+      hint: 'Choose placement for each garment',
+      patchSize: 'Patch size',
+      patchSizeHint: 'Choose a size for the patches',
+      size: { s: 'S · 5–10 cm', m: 'M · 15–25 cm', l: 'L · 30–40 cm' },
       frontS: 'Front 5–10 cm',
       frontM: 'Front 15–25 cm',
       frontL: 'Front 30–40 cm',
@@ -174,7 +180,7 @@ export const en = {
       backL: 'Back 30–40 cm',
       other: 'Other',
     },
-    q5: {
+    q4: {
       title: 'File or idea?',
       hint: 'You can choose both',
       upload: 'Upload a file',
@@ -185,7 +191,7 @@ export const en = {
       notes: 'Describe your idea',
       notesPlaceholder: 'What should be stitched, in which colors, any references…',
     },
-    q6: {
+    q5: {
       title: 'How can we reach you?',
       hint: 'Pick a channel — the field adapts',
       telegram: 'Telegram',
@@ -196,6 +202,7 @@ export const en = {
     },
     err: {
       pick: 'Please choose an option to continue.',
+      placement: 'Choose placement for every garment and size for patches.',
       file: 'Add at least one file, or switch to describing it.',
       notes: 'Tell us a few words about your idea.',
       telegram: 'Enter a valid Telegram username (at least 5 characters).',

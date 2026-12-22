@@ -14,12 +14,12 @@ export default function Document(props: ParentProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
-          content="Mile of Threads — bold machine embroidery, 3D puff, chenille and bulk merch, digitized in-house."
+          content="mile of Threads — bold machine embroidery, 3D puff, chenille and bulk merch, digitized in-house."
         />
         <meta name="theme-color" content="#ff2e93" />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Mile of Threads" />
-        <meta property="og:title" content="Mile of Threads — Playful Machine Embroidery Studio" />
+        <meta property="og:site_name" content="mile of Threads" />
+        <meta property="og:title" content="mile of Threads — Playful Machine Embroidery Studio" />
         <meta
           property="og:description"
           content="Bold machine embroidery, 3D puff, chenille and bulk merch, digitized in-house."
@@ -29,7 +29,7 @@ export default function Document(props: ParentProps) {
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href="https://mileofthreads.com/" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <title>Mile of Threads — Playful Machine Embroidery Studio</title>
+        <title>mile of Threads — Playful Machine Embroidery Studio</title>
         {/* Arms the reveal/on-load animations (the `js` / `ready` variants in styles.css) before first paint. */}
         {/* oxlint-disable-next-line solid/no-innerhtml -- static, trusted snippet */}
         <script innerHTML="document.documentElement.classList.add('js')" />
