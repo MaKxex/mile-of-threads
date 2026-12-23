@@ -112,6 +112,7 @@
    so these stay plain custom properties and are only aliased into the theme. */
 @theme inline {
   --color-hero-base: var(--hero-base);
+  --color-sky-text: var(--sky-text);
 }
 
 @layer base {
@@ -129,6 +130,8 @@
     --hero-sat: 1.18;
     --hero-light: 1.02;
     --noise-opacity: 0.14;
+    --sky-text: #ffffff;
+    --sky-shadow: rgba(0, 0, 0, 0.35);
   }
 
   button {
@@ -148,16 +151,12 @@
   width: min(1000px, calc(100% - 2 * var(--spacing-gutter)));
 }
 
-/* Full maximum mobile viewport, not the dynamic one: when the browser's
-   bottom URL bar collapses on scroll, `inset-0` can lag behind and expose a
-   strip of page background below the sky. `100lvh` already covers that area. */
+/* The sky is one canvas spanning the full document and scrolling with the
+   content, from Hero through Footer, behind the transparent page sections. */
 .sky-backdrop {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
+  position: absolute;
+  inset: 0;
   z-index: 0;
-  height: 100vh;
-  height: 100lvh;
   pointer-events: none;
 }
 

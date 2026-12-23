@@ -90,7 +90,7 @@ export default function Hero() {
       </div>
 
       <div class="pointer-events-none absolute inset-0 z-2 flex items-center px-gutter phone:items-start phone:pt-24 phone:text-center">
-        <h1 class="phone:w-full text-[clamp(44px,5.06vw,79.2px)]/[1.12] font-bold tracking-[-3.3px] text-pill phone:text-[clamp(35.2px,11vw,48.4px)]/[1.14] phone:tracking-[-2.2px]">
+        <h1 class="phone:w-full text-[clamp(44px,5.06vw,79.2px)]/[1.12] font-bold tracking-[-3.3px] text-sky-text phone:text-[clamp(35.2px,11vw,48.4px)]/[1.14] phone:tracking-[-2.2px]">
           <span class="-mb-1.5 block overflow-hidden pb-1.5 whitespace-nowrap phone:whitespace-normal">
             <span class={`${LINE} js:delay-200`}>
               <Rich text={t('hero.line1')} />

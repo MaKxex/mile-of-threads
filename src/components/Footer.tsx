@@ -13,7 +13,7 @@ const SOCIAL = [
 export default function Footer() {
   return (
     <footer class="relative z-1 grid grid-cols-[1fr_auto_1fr] items-center gap-y-4 py-6 text-caption phone:grid-cols-1 phone:justify-items-center phone:text-center">
-      <p class="text-ink phone:order-3">© mile of Threads 2026</p>
+      <p class="text-sky-text phone:order-3">© mile of Threads 2026</p>
 
       <ul aria-label={t('footer.social')} class="flex list-none items-center justify-center gap-2 p-0 phone:order-1">
         <For each={SOCIAL}>
@@ -24,7 +24,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                class="flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:text-ink"
+                class="flex size-11 items-center justify-center rounded-full text-sky-text transition-colors hover:text-sky-text"
               >
                 <s.icon class="size-6" />
               </a>
@@ -33,11 +33,11 @@ export default function Footer() {
         </For>
       </ul>
 
-      <nav aria-label={t('footer.legal')} class="flex flex-wrap justify-end gap-x-8 gap-y-2 text-ink phone:order-2 phone:justify-center">
-        <a href={links.requisites} class="underline-offset-4 hover:text-ink hover:underline">
+      <nav aria-label={t('footer.legal')} class="flex flex-wrap justify-end gap-x-8 gap-y-2 text-sky-text phone:order-2 phone:justify-center">
+        <a href={links.requisites} class="underline-offset-4 hover:text-sky-text hover:underline">
           {t('footer.requisites')}
         </a>
-        <a href={links.privacy} class="underline-offset-4 hover:text-ink hover:underline">
+        <a href={links.privacy} class="underline-offset-4 hover:text-sky-text hover:underline">
           {t('footer.privacy')}
         </a>
       </nav>

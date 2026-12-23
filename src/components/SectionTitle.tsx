@@ -5,7 +5,7 @@ export function SectionTitle(props: ParentProps<{ class?: string; id?: string }>
     <h2
       id={props.id}
       class={[
-        'text-title text-pill phone:text-[34px]/10 phone:tracking-[-1px]',
+        'text-title text-sky-text phone:text-[34px]/10 phone:tracking-[-1px]',
         props.class,
       ]}
     >

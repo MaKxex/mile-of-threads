@@ -109,6 +109,7 @@ uniform float u_cloudCover;
 uniform float u_deck;
 uniform float u_storm;
 uniform float u_wisps;
+uniform float u_rows;
 
 #define CLOUD_LOW ${low ? 1 : 0}
 
@@ -243,7 +244,8 @@ vec3 shadeCloud(vec3 color, vec3 sky, vec3 base, vec2 p, vec2 c, vec2 r, float s
 vec3 cloudPass(vec3 color, vec3 sky, vec3 base, vec2 p, float aspect, float t,
                float spd, float phase, float y, vec2 r, float seed, float dist) {
   float cx = mix(-r.x - 0.25, aspect + r.x + 0.25, fract(t * spd + phase));
-  float cy = y + sin(t * 0.05 + phase * 6.2831) * 0.012;
+  // y is a fraction of the full page; scale by page height in viewport units.
+  float cy = y * max(u_rows, 1.0) + sin(t * 0.05 + phase * 6.2831) * 0.012;
   return shadeCloud(color, sky, base, p, vec2(cx, cy), r, seed, t, dist);
 }
 
@@ -287,7 +289,9 @@ float snowPass(vec2 p, float t, float scale, float speed, float seed,
   vec2 v = f - pos;
   float rad = length(v);
   float sz = 0.03 + 0.04 * hash(id + 4.4);
-  float aa = scale / max(u_res.y, 1.0);
+  // One screen pixel expressed in this layer's cell units: keeps snowflakes
+  // smooth and at least ~1px wide on the full-page canvas.
+  float aa = scale * (max(u_rows, 1.0) / max(u_res.y, 1.0));
   float edge = aa * 1.1;
   float shape;
   if (hash(id + 9.2) < crystalChance) {
@@ -306,9 +310,12 @@ float snowPass(vec2 p, float t, float scale, float speed, float seed,
 }
 
 void main() {
-  // Fixed viewport-sized sky: coordinates are isotropic viewport heights.
-  float aspect = u_res.x / max(u_res.y, 1.0);
-  vec2 p = vec2(v_uv.x * aspect, v_uv.y);
+  // One continuous full-page sky. Coordinates use viewport-height units on
+  // both axes (isotropic, nothing tiled or repeated), so clouds stay crisp
+  // and keep their shape while the canvas spans the whole document.
+  float rows = max(u_rows, 1.0);
+  float aspect = (u_res.x / max(u_res.y, 1.0)) * rows;
+  vec2 p = vec2(v_uv.x * aspect, v_uv.y * rows);
   float t = u_time;
 
   vec3 skyBottom = overcastTone(u_skyBottom);
@@ -321,7 +328,8 @@ void main() {
   color = mix(color, skyBottom * 1.06, smoothstep(0.35, 0.0, v_uv.y) * 0.5);
   color *= 1.0 - u_storm * 0.12;
 
-  vec2 sunPos = vec2(aspect * 0.78, 1.0 - 0.08);
+  // soft moon/sun glow, upper area (top of the page), muted by cloud cover
+  vec2 sunPos = vec2(aspect * 0.78, rows - 0.08);
   float sunDist = length(p - sunPos);
   color += u_light * exp(-sunDist * sunDist * 5.0) * u_lightIntensity
     * (1.0 - u_overcast * 0.92) * (1.0 - u_storm * 0.35);
@@ -586,6 +594,7 @@ export const CloudShader = (props: CloudShaderProps) => {
       deck: gl.getUniformLocation(program, "u_deck"),
       storm: gl.getUniformLocation(program, "u_storm"),
       wisps: gl.getUniformLocation(program, "u_wisps"),
+      rows: gl.getUniformLocation(program, "u_rows"),
     };
 
     let frame = 0;
@@ -619,6 +628,10 @@ export const CloudShader = (props: CloudShaderProps) => {
       }
       gl.viewport(0, 0, w, h);
       gl.uniform2f(loc.res, w, h);
+      // Page height in viewport heights: keeps shader features screen-sized
+      // while the canvas spans the whole document.
+      const rows = Math.max(1, height / Math.max(1, window.innerHeight));
+      gl.uniform1f(loc.rows, rows);
       // Resizing clears the drawing buffer; repaint immediately so mobile
       // browser-bar / orientation changes never flash an empty sky.
       if (running) {

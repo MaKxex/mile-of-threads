@@ -52,7 +52,7 @@ export default function Memories() {
           draggable={canDrag()}
           items={props.memory.images.map((image) => ({ image, alt: t(`memories.${props.memory.key}.title`) }))}
         />
-        <p class="mt-8 w-full max-w-[260px] text-base text-pill">{t(`memories.${props.memory.key}.desc`)}</p>
+        <p class="mt-8 w-full max-w-[260px] text-base text-sky-text">{t(`memories.${props.memory.key}.desc`)}</p>
       </li>
     );
   }

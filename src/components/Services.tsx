@@ -43,7 +43,7 @@ function ServiceCard(props: { service: (typeof SERVICES)[number]; desktop: boole
         alt={t(`services.${props.service.key}.title`)}
         size={size()}
       />
-      <h3 class="mt-5 w-full max-w-[260px] text-[20px]/7 font-bold text-pill phone:mt-9 phone:text-[18px]/6">
+      <h3 class="mt-5 w-full max-w-[260px] text-[20px]/7 font-bold text-sky-text phone:mt-9 phone:text-[18px]/6">
         {t(`services.${props.service.key}.title`)}
       </h3>
     </li>

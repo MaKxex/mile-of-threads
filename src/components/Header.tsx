@@ -122,7 +122,7 @@ export default function Header() {
         </div>
         <button
           type="button"
-          class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale,color] duration-150 ease-snappy hover:opacity-70 active:scale-90 aria-pressed:text-[#ffd166]"
+          class="flex size-9 shrink-0 items-center justify-center text-sky-text drop-shadow-[0_1px_2px_var(--sky-shadow)] transition-[opacity,scale,color] duration-150 ease-snappy hover:opacity-70 active:scale-90 aria-pressed:text-[#ffd166]"
           aria-label={t('nav.auto')}
           title={t('nav.auto')}
           aria-pressed={auto() ? 'true' : 'false'}
@@ -133,7 +133,7 @@ export default function Header() {
         <Show when={!auto()}>
           <button
             type="button"
-            class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
+            class="flex size-9 shrink-0 items-center justify-center text-sky-text drop-shadow-[0_1px_2px_var(--sky-shadow)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
             aria-label={t('nav.theme')}
             title={t('nav.theme')}
             onClick={toggleTheme}
@@ -155,7 +155,7 @@ export default function Header() {
           </button>
           <button
             type="button"
-            class="flex size-9 shrink-0 items-center justify-center text-pill drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
+            class="flex size-9 shrink-0 items-center justify-center text-sky-text drop-shadow-[0_1px_2px_var(--sky-shadow)] transition-[opacity,scale] duration-150 ease-snappy hover:opacity-70 active:scale-90"
             aria-label={t('nav.weather')}
             title={t('nav.weather')}
             onClick={cycleWeather}
