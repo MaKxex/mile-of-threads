@@ -82,7 +82,7 @@ export const NOISE_STEPS = [14, 26, 0];
 export type PackKey = 'tangerine' | 'bubblegum' | 'electric' | 'candy';
 export type StatKey = 'orders' | 'years' | 'shades' | 'garments';
 export type MerchKey = 'hoodies' | 'caps' | 'bomber';
-export type MemoryKey = 'pets' | 'family' | 'kids' | 'flowers' | 'names' | 'places';
+export type MemoryKey = 'anime' | 'events' | 'patches' | 'bags' | 'hoodies' | 'pets';
 
 export const PACKS: { key: PackKey; preset?: PresetKey; img: string }[] = [
   { key: 'tangerine', preset: 'tangerine', img: '/hero/0.jpg' },
@@ -104,31 +104,62 @@ export const STEPS: { key: StepKey; wash: PackKey }[] = [
 
 export type ServiceKey = 'logo' | 'merch' | 'patches' | 'headwear' | 'custom' | 'accessories';
 
-// Work samples dropped into every service folder.
-const SERVICE_PHOTOS = [
-  '/services/patch-anime.webp',
-  '/services/patch-love.webp',
-  '/services/patch-breakdown.webp',
-  '/services/patch-nostradamus.webp',
-  '/services/patch-elf.webp',
-  '/services/tote.webp',
-  '/services/service-extra.webp',
-  '/hero-work-1.webp',
-  '/hero-work-2.webp',
-];
-
-const servicePhotos = (shift: number) => [...SERVICE_PHOTOS.slice(shift), ...SERVICE_PHOTOS.slice(0, shift)];
-
 export const SERVICES: { key: ServiceKey; images: string[] }[] = [
-  { key: 'logo', images: servicePhotos(0) },
-  { key: 'merch', images: servicePhotos(1) },
-  { key: 'patches', images: servicePhotos(2) },
-  { key: 'headwear', images: servicePhotos(3) },
-  { key: 'custom', images: servicePhotos(4) },
-  { key: 'accessories', images: servicePhotos(5) },
+  {
+    key: 'logo',
+    images: ['/hero-work-1.webp', '/hero-work-2.webp'],
+  },
+  {
+    key: 'merch',
+    images: [
+      '/memories/names-3.webp',
+      '/memories/places-1.webp',
+      '/memories/photo_2025-08-22_16-07-30.webp',
+      '/hero-work-2.webp',
+    ],
+  },
+  {
+    key: 'patches',
+    images: [
+      '/services/patch-anime.webp',
+      '/services/patch-love.webp',
+      '/services/patch-breakdown.webp',
+      '/services/patch-nostradamus.webp',
+      '/services/patch-elf.webp',
+      '/services/service-extra.webp',
+      '/memories/kids-1.webp',
+      '/memories/kids-4.webp',
+    ],
+  },
+  {
+    key: 'headwear',
+    images: ['/hero-work-4.webp'],
+  },
+  {
+    key: 'custom',
+    images: [
+      '/services/service-extra.webp',
+      '/memories/photo_2026-10-06_01-12-16.webp',
+      '/memories/kids-2.webp',
+      '/memories/flowers-1.webp',
+      '/memories/IMG_3185.webp',
+    ],
+  },
+  {
+    key: 'accessories',
+    images: ['/services/tote.webp', '/memories/names-2.webp', '/hero-work-1.webp'],
+  },
 ];
 
-export type HeroWorkKey = 'zimjuDraugi' | 'holokraken' | 'totoro' | 'totoroHat';
+export type HeroWorkKey =
+  | 'zimjuDraugi'
+  | 'holokraken'
+  | 'totoro'
+  | 'totoroHat'
+  | 'martinaCtf'
+  | 'birthdayCrew'
+  | 'miseDelicious'
+  | 'chibiPatches';
 
 // Real client work shown in the hero carousel; text lives in i18n under `hero.works.<key>`.
 export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
@@ -136,6 +167,10 @@ export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
   { key: 'holokraken', src: '/hero-work-2.webp' },
   { key: 'totoro', src: '/hero-work-3.webp' },
   { key: 'totoroHat', src: '/hero-work-4.webp' },
+  { key: 'martinaCtf', src: '/memories/names-3.webp' },
+  { key: 'birthdayCrew', src: '/memories/photo_2025-08-22_16-07-30.webp' },
+  { key: 'miseDelicious', src: '/memories/kids-4.webp' },
+  { key: 'chibiPatches', src: '/memories/kids-2.webp' },
 ];
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [
@@ -154,44 +189,42 @@ export const MERCH: { key: MerchKey; img: string }[] = [
 // Folders of the "memories" gallery; display text lives in i18n under `memories.<key>`.
 export const MEMORIES: { key: MemoryKey; color: string; images: string[] }[] = [
   {
-    key: 'pets',
-    color: '#ff2e93',
-    images: ['/memories/IMG_3185.webp'],
-  },
-  {
-    key: 'family',
-    color: '#ff4d2e',
-    images: ['/memories/photo_2025-08-22_16-07-30.webp'],
-  },
-  {
-    key: 'kids',
-    color: '#3a86ff',
+    key: 'anime',
+    color: '#8338ec',
     images: [
-      '/memories/kids-1.webp',
       '/memories/kids-2.webp',
+      '/memories/flowers-1.webp',
       '/memories/photo_2026-10-06_01-12-16.webp',
-      '/memories/kids-4.webp',
     ],
   },
   {
-    key: 'flowers',
-    color: '#8338ec',
-    images: ['/memories/flowers-1.webp'],
-  },
-  {
-    key: 'names',
-    color: '#00b4d8',
+    key: 'events',
+    color: '#ff4d2e',
     images: [
-      '/memories/names-1.webp',
-      '/memories/names-2.webp',
+      '/memories/photo_2025-08-22_16-07-30.webp',
       '/memories/names-3.webp',
       '/memories/names-4.webp',
       '/memories/names-5.webp',
     ],
   },
   {
-    key: 'places',
+    key: 'patches',
+    color: '#3a86ff',
+    images: ['/memories/kids-1.webp', '/memories/kids-4.webp'],
+  },
+  {
+    key: 'bags',
+    color: '#00b4d8',
+    images: ['/memories/names-1.webp', '/memories/names-2.webp'],
+  },
+  {
+    key: 'hoodies',
     color: '#f4a300',
     images: ['/memories/places-1.webp'],
+  },
+  {
+    key: 'pets',
+    color: '#ff2e93',
+    images: ['/memories/IMG_3185.webp'],
   },
 ];
