@@ -1085,6 +1085,16 @@ export default function Folder(props: FolderProps) {
   let glassRenderer: Renderer | null = null;
   let current!: Settings;
 
+  const warmItemImages = (only?: number) => {
+    itemEls.forEach((el, index) => {
+      if (only !== undefined && index !== only) return;
+      const img = el?.querySelector('img');
+      if (!img) return;
+      if (img.loading === 'lazy') img.loading = 'eager';
+      if (typeof img.decode === 'function') img.decode().catch(() => {});
+    });
+  };
+
   const [internalOpen, setInternalOpen] = createSignal(() => props.defaultOpen ?? false);
   const [labelWidth, setLabelWidth] = createSignal(0);
   const [outside, setOutside] = createSignal<number[]>([]);
@@ -1542,8 +1552,13 @@ export default function Folder(props: FolderProps) {
         let lift = 0;
         let fade = 1;
         let magnet = false;
+        const fastFocus = state.focus === index || item.layer === 'focus';
+        const spinOmega = fastFocus ? TAU * 3.6 * s.speed : itemOmega;
+        const spinDamping = fastFocus ? (reduce ? 1 : 0.88) : zeta;
         if (state.focus === index) {
           target = { x: geometry.w / 2, y: focusY, z: 0, r: 0, ry: 0, s: focusScale };
+          omega = spinOmega;
+          damping = spinDamping;
           lift = 2.4;
           item.layer = 'focus';
         } else if (drag && drag.index === index) {
@@ -1623,11 +1638,11 @@ export default function Folder(props: FolderProps) {
             if (item.y.velocity > 0) item.y.velocity *= -0.25;
           }
         }
-        busy = integrate(item.z, target.z, itemOmega, zeta, dt) || busy;
+        busy = integrate(item.z, target.z, spinOmega, spinDamping, dt) || busy;
         busy = integrate(item.r, target.r, omega, damping, dt) || busy;
-        busy = integrate(item.ry, target.ry, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.s, target.s, itemOmega, zeta, dt) || busy;
-        busy = integrate(item.hover, lift, itemOmega, zeta, dt) || busy;
+        busy = integrate(item.ry, target.ry, spinOmega, spinDamping, dt) || busy;
+        busy = integrate(item.s, target.s, spinOmega, spinDamping, dt) || busy;
+        busy = integrate(item.hover, lift, spinOmega, spinDamping, dt) || busy;
         busy = integrate(item.alpha, fade, TAU * 3 * s.speed, 1, dt) || busy;
         busy = integrate(item.mx, magnet ? item.localX * 7 * geometry.scale : 0, soft, 0.85, dt) || busy;
         busy = integrate(item.my, magnet ? item.localY * 7 * geometry.scale : 0, soft, 0.85, dt) || busy;
@@ -1763,6 +1778,7 @@ export default function Folder(props: FolderProps) {
         if (!node) return;
         node.style.transform = toCss(matrix);
         node.style.zIndex = String(layer);
+        node.toggleAttribute('data-focus', state.focus === index);
         if (!s.g.bare) {
           // Drive the shadow from the target lift instead of the spring: a
           // changing box-shadow re-rasterizes the whole item (including the
@@ -2070,6 +2086,7 @@ export default function Folder(props: FolderProps) {
       interactive: index => current.open || state.items[index]?.place === 'out' || state.focus === index,
       select: index => {
         const s = current;
+        warmItemImages(index);
         if (s.zoomOnClick) state.focus = state.focus === index ? -1 : index;
         s.onItemClick?.(s.entries[index], index);
         wake();
@@ -2118,6 +2135,13 @@ export default function Folder(props: FolderProps) {
     watcher.observe(root);
     return () => watcher.disconnect();
   });
+
+  createEffect(
+    () => near() || isOpen(),
+    active => {
+      if (active) warmItemImages();
+    }
+  );
 
   createEffect(
     () => glass() && near() && (props.webgl ?? true),

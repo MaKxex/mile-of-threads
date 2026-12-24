@@ -38,9 +38,9 @@
 /* Promote layers only while the engine is actually animating them (the engine
    toggles data-moving). Keeping every layer of all 12 folders on its own GPU
    layer costs a lot of memory; leaving a zoomed photo promoted keeps it as a
-   stretched low-res bitmap. When motion settles, will-change is dropped so the
-   browser re-rasterizes once at the final size. */
-.folder-root[data-moving] .folder-layer {
+   stretched low-res bitmap. The focused photo is excluded so the browser
+   re-rasterizes it as it scales up instead of only after the motion settles. */
+.folder-root[data-moving] .folder-layer:not([data-focus]) {
   will-change: transform;
 }
 
