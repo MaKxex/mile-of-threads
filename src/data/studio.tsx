@@ -111,12 +111,7 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   },
   {
     key: 'merch',
-    images: [
-      '/memories/names-3.webp',
-      '/memories/places-1.webp',
-      '/memories/photo_2025-08-22_16-07-30.webp',
-      '/hero-work-2.webp',
-    ],
+    images: ['/hero-work-2.webp', '/hero-work-4.webp', '/hero-work-3.webp'],
   },
   {
     key: 'patches',
@@ -127,8 +122,6 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
       '/services/patch-nostradamus.webp',
       '/services/patch-elf.webp',
       '/services/service-extra.webp',
-      '/memories/kids-1.webp',
-      '/memories/kids-4.webp',
     ],
   },
   {
@@ -137,17 +130,11 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   },
   {
     key: 'custom',
-    images: [
-      '/services/service-extra.webp',
-      '/memories/photo_2026-10-06_01-12-16.webp',
-      '/memories/kids-2.webp',
-      '/memories/flowers-1.webp',
-      '/memories/IMG_3185.webp',
-    ],
+    images: ['/services/service-extra.webp', '/services/patch-elf.webp', '/services/patch-anime.webp'],
   },
   {
     key: 'accessories',
-    images: ['/services/tote.webp', '/memories/names-2.webp', '/hero-work-1.webp'],
+    images: ['/services/tote.webp', '/hero-work-1.webp'],
   },
 ];
 
@@ -156,10 +143,10 @@ export type HeroWorkKey =
   | 'holokraken'
   | 'totoro'
   | 'totoroHat'
-  | 'martinaCtf'
-  | 'birthdayCrew'
   | 'miseDelicious'
-  | 'chibiPatches';
+  | 'lovePatch'
+  | 'elfPatch'
+  | 'breakdownPatch';
 
 // Real client work shown in the hero carousel; text lives in i18n under `hero.works.<key>`.
 export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
@@ -167,10 +154,10 @@ export const HERO_WORKS: { key: HeroWorkKey; src: string }[] = [
   { key: 'holokraken', src: '/hero-work-2.webp' },
   { key: 'totoro', src: '/hero-work-3.webp' },
   { key: 'totoroHat', src: '/hero-work-4.webp' },
-  { key: 'martinaCtf', src: '/memories/names-3.webp' },
-  { key: 'birthdayCrew', src: '/memories/photo_2025-08-22_16-07-30.webp' },
-  { key: 'miseDelicious', src: '/memories/kids-4.webp' },
-  { key: 'chibiPatches', src: '/memories/kids-2.webp' },
+  { key: 'miseDelicious', src: '/services/service-extra.webp' },
+  { key: 'lovePatch', src: '/services/patch-love.webp' },
+  { key: 'elfPatch', src: '/services/patch-elf.webp' },
+  { key: 'breakdownPatch', src: '/services/patch-breakdown.webp' },
 ];
 
 export const STATS: { key: StatKey; num: string; unit: string }[] = [
