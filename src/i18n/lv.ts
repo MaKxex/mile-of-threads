@@ -76,9 +76,8 @@ export const lv: RawDict = {
     logo: { title: 'Logotipa izšūšana' },
     merch: { title: 'Merčs zem atslēgas' },
     patches: { title: 'Ševronu un ielāpu izgatavošana' },
-    headwear: { title: 'Izšūšana uz beisbola cepurēm, kepkām, panamām un cepurēm' },
     custom: { title: 'Individuāls izšuvums (no 1 gab.)' },
-    accessories: { title: 'Izšūšana uz aksesuāriem' },
+    accessories: { title: 'Cepures un aksesuāri' },
   },
   stats: {
     region: 'Studijas skaitļi',

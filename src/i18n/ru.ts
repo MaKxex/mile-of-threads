@@ -76,9 +76,8 @@ export const ru: RawDict = {
     logo: { title: 'Вышивка логотипа' },
     merch: { title: 'Мерч под ключ' },
     patches: { title: 'Изготовление шевронов, нашивок' },
-    headwear: { title: 'Вышивка на бейсболках, кепках, панамах, шапках' },
     custom: { title: 'Индивидуальная вышивка (от 1 шт.)' },
-    accessories: { title: 'Вышивка на аксессуарах' },
+    accessories: { title: 'Кепки и аксессуары' },
   },
   stats: {
     region: 'Цифры студии',

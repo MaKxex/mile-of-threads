@@ -77,9 +77,8 @@ export const en = {
     logo: { title: 'Logo embroidery' },
     merch: { title: 'Turnkey merch' },
     patches: { title: 'Chevrons & patches' },
-    headwear: { title: 'Embroidery on baseball caps, caps, panamas & beanies' },
     custom: { title: 'Custom embroidery (from 1 piece)' },
-    accessories: { title: 'Embroidery on accessories' },
+    accessories: { title: 'Caps & accessories' },
   },
   stats: {
     region: 'Studio numbers',

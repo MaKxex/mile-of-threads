@@ -34,7 +34,7 @@ function ServiceCard(props: { service: (typeof SERVICES)[number]; desktop: boole
         reveal(el);
       }}
       class={[
-        'relative flex w-full flex-col items-center text-center has-[[data-open]]:z-30 has-[[data-focused]]:z-30 has-[[data-dragging]]:z-30',
+        'relative flex w-[calc((100%-5rem)/3)] flex-col items-center text-center has-[[data-open]]:z-30 has-[[data-focused]]:z-30 has-[[data-dragging]]:z-30 max-[899px]:w-[calc((100%-2.5rem)/2)] phone:w-full',
         REVEAL_UP,
       ]}
     >
@@ -67,7 +67,7 @@ export default function Services() {
         <Rich text={t('services.title')} />
       </SectionTitle>
 
-      <ul class="mt-16 grid grid-cols-3 justify-items-center gap-x-10 gap-y-20 max-[899px]:grid-cols-2 phone:mt-24 phone:grid-cols-1 phone:gap-y-24">
+      <ul class="mt-16 flex flex-wrap justify-center gap-x-10 gap-y-20 phone:mt-24 phone:gap-y-24">
         <For each={SERVICES}>{(service) => <ServiceCard service={service} desktop={desktop()} />}</For>
       </ul>
     </section>

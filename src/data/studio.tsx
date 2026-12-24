@@ -102,7 +102,7 @@ export const STEPS: { key: StepKey; wash: PackKey }[] = [
   { key: 'run', wash: 'tangerine' },
 ];
 
-export type ServiceKey = 'logo' | 'merch' | 'patches' | 'headwear' | 'custom' | 'accessories';
+export type ServiceKey = 'logo' | 'merch' | 'patches' | 'custom' | 'accessories';
 
 export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   {
@@ -125,16 +125,12 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
     ],
   },
   {
-    key: 'headwear',
-    images: ['/hero-work-4.webp'],
-  },
-  {
     key: 'custom',
     images: ['/services/patch-elf.webp', '/services/patch-anime.webp', '/services/patch-breakdown.webp'],
   },
   {
     key: 'accessories',
-    images: ['/services/tote.webp'],
+    images: ['/hero-work-4.webp', '/services/tote.webp'],
   },
 ];
 
