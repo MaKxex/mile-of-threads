@@ -107,11 +107,11 @@ export type ServiceKey = 'logo' | 'merch' | 'patches' | 'headwear' | 'custom' | 
 export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   {
     key: 'logo',
-    images: ['/hero-work-1.webp', '/hero-work-2.webp'],
+    images: ['/services/service-extra.webp', '/services/patch-nostradamus.webp', '/services/patch-love.webp'],
   },
   {
     key: 'merch',
-    images: ['/hero-work-2.webp', '/hero-work-4.webp', '/hero-work-3.webp'],
+    images: ['/hero-work-1.webp', '/hero-work-2.webp', '/hero-work-3.webp', '/hero-work-4.webp'],
   },
   {
     key: 'patches',
@@ -130,11 +130,11 @@ export const SERVICES: { key: ServiceKey; images: string[] }[] = [
   },
   {
     key: 'custom',
-    images: ['/services/service-extra.webp', '/services/patch-elf.webp', '/services/patch-anime.webp'],
+    images: ['/services/patch-elf.webp', '/services/patch-anime.webp', '/services/patch-breakdown.webp'],
   },
   {
     key: 'accessories',
-    images: ['/services/tote.webp', '/hero-work-1.webp'],
+    images: ['/services/tote.webp'],
   },
 ];
 
